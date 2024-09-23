@@ -3,10 +3,16 @@ from django.db import models
 # By default, Django gives each model an auto-incrementing primary key with the type specified
 # per app in AppConfig.default_auto_field or globally in the DEFAULT_AUTO_FIELD setting.
 
+# https://dba.stackexchange.com/questions/44956/good-explanation-of-cascade-on-delete-update-behavior
+# ON DELETE CASCADE = 'leave no orphans"
+
+# field types
+# https://docs.djangoproject.com/en/5.1/ref/models/fields/
 
 class Vessel(models.Model):
     name = models.CharField("vessel name", max_length=50)
     image_url = models.URLField("image URLl", blank=True, null=True)
+    # or ImageField if that's what we want
     wiki_url = models.URLField("Wikipedia URL", blank=True, null=True)
     notes = models.TextField()
 
@@ -14,6 +20,8 @@ class Vessel(models.Model):
 class Muster(models.Model):
     vessel = models.ForeignKey(Vessel, on_delete=models.CASCADE)
     # TODO check that DateField works back to 1861
+    # Note: Always use DateField with a datetime.date instance.
+    # If you have a datetime.datetime instance, it’s recommended to convert it to a datetime.date first.
     date = models.DateField()
 
 
