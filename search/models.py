@@ -1,3 +1,60 @@
 from django.db import models
 
-# Create your models here.
+# By default, Django gives each model an auto-incrementing primary key with the type specified
+# per app in AppConfig.default_auto_field or globally in the DEFAULT_AUTO_FIELD setting.
+
+
+class Vessel(models.Model):
+    name = models.CharField("vessel name", max_length=50)
+    image_url = models.URLField("image URLl", blank=True, null=True)
+    wiki_url = models.URLField("Wikipedia URL", blank=True, null=True)
+    notes = models.TextField()
+
+
+class Muster(models.Model):
+    vessel = models.ForeignKey(Vessel, on_delete=models.CASCADE)
+    # TODO check that DateField works back to 1861
+    date = models.DateField()
+
+
+class Sheet(models.Model):
+    muster = models.ForeignKey(Muster, on_delete=models.CASCADE)
+    form_type = models.CharField(max_length=50)
+    nara_url = models.URLField("NARA URL", blank=True, null=True)
+    nara_volume_no = models.IntegerField("NARA Volume")
+    nara_sheet_no = models.IntegerField("NARA Sheet No")
+
+
+class MusterCell(models.Model):
+    column_no = models.IntegerField()
+    machine_string = models.CharField(max_length=50)
+    confidence = models.FloatField()
+    corrected_string = models.CharField(max_length=50, blank=True, null=True)
+    normalized_string = models.CharField(max_length=50)
+
+
+class MusterLine(models.Model):
+    sheet = models.ForeignKey(Sheet, on_delete=models.CASCADE)
+    row_no = models.IntegerField()
+    name = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    ship_no = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    rating = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    where_born = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    occupation = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    age = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    where_enlisted = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    date_of_enlistment = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    term_of_enlistment = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    eyes_hair_complexion = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    height = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+
+
+class AncestryRecord(models.Model):
+    muster_line = models.ForeignKey(MusterLine, on_delete=models.CASCADE)
+    type = models.CharField(max_length=50)
+    ancestry_url = models.URLField("Ancestry URL")
+    confidence_score = models.FloatField()
+
+
+
+
