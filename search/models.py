@@ -30,7 +30,11 @@ class MusterCell(models.Model):
     machine_string = models.CharField(max_length=50)
     confidence = models.FloatField()
     corrected_string = models.CharField(max_length=50, blank=True, null=True)
-    normalized_string = models.CharField(max_length=50)
+    value = models.CharField(max_length=50)
+
+
+class DerivedCell(models.Model):
+    value = models.CharField(max_length=50)
 
 
 class MusterLine(models.Model):
@@ -47,6 +51,8 @@ class MusterLine(models.Model):
     term_of_enlistment = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
     eyes_hair_complexion = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
     height = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
+    country_of_birth = models.ForeignKey(DerivedCell, on_delete=models.CASCADE, null=True)
+    ethnicity = models.ForeignKey(DerivedCell, on_delete=models.CASCADE, null=True)
 
 
 class AncestryRecord(models.Model):
@@ -54,7 +60,6 @@ class AncestryRecord(models.Model):
     type = models.CharField(max_length=50)
     ancestry_url = models.URLField("Ancestry URL")
     confidence_score = models.FloatField()
-
 
 
 
