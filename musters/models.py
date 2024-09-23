@@ -1,5 +1,6 @@
 from django.db import models
 
+
 # By default, Django gives each model an auto-incrementing primary key with the type specified
 # per app in AppConfig.default_auto_field or globally in the DEFAULT_AUTO_FIELD setting.
 
@@ -48,19 +49,34 @@ class DerivedCell(models.Model):
 class MusterLine(models.Model):
     sheet = models.ForeignKey(Sheet, on_delete=models.CASCADE)
     row_no = models.IntegerField()
-    name = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    ship_no = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    rating = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    where_born = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    occupation = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    age = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    where_enlisted = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    date_of_enlistment = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    term_of_enlistment = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    eyes_hair_complexion = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    height = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True)
-    country_of_birth = models.ForeignKey(DerivedCell, on_delete=models.CASCADE, null=True)
-    ethnicity = models.ForeignKey(DerivedCell, on_delete=models.CASCADE, null=True)
+    # related_name
+    # https://stackoverflow.com/questions/22538563/django-reverse-accessors-for-foreign-keys-clashing
+    name = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                             related_name="name2line")
+    ship_no = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                                related_name="ship_no2line")
+    rating = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                               related_name="rating2line")
+    where_born = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                                   related_name="where_born2line")
+    occupation = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                                   related_name="occupation2line")
+    age = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                            related_name="age2line")
+    where_enlisted = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                                       related_name="where_enlisted2line")
+    date_of_enlistment = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                                           related_name="date_of_enlistment2line")
+    term_of_enlistment = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                                           related_name="term2line")
+    eyes_hair_complexion = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                                             related_name="ehc2line")
+    height = models.ForeignKey(MusterCell, on_delete=models.CASCADE, null=True,
+                               related_name="height2line")
+    country_of_birth = models.ForeignKey(DerivedCell, on_delete=models.CASCADE, null=True,
+                                         related_name="cob2line")
+    ethnicity = models.ForeignKey(DerivedCell, on_delete=models.CASCADE, null=True,
+                                  related_name="ethnicity2line")
 
 
 class AncestryRecord(models.Model):
@@ -68,6 +84,3 @@ class AncestryRecord(models.Model):
     type = models.CharField(max_length=50)
     ancestry_url = models.URLField("Ancestry URL")
     confidence_score = models.FloatField()
-
-
-
