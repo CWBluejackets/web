@@ -12,6 +12,13 @@ Web front-end and database interaction
 - https://simonwillison.net/2017/Oct/5/django-postgresql-faceted-search/
 - https://www.enterprisedb.com/postgres-tutorials/how-implement-faceted-search-django-and-postgresql
 
+### after modifying models
+
+```
+python manage.py makemigrations
+ python manage.py migrate
+```
+
 ## TOOD
 
 - change from sqlite to PostgreSQL 
