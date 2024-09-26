@@ -10,6 +10,9 @@ from django.db import models
 # field types
 # https://docs.djangoproject.com/en/5.1/ref/models/fields/
 
+STRING_LENGTH = 100
+
+
 class Vessel(models.Model):
     name = models.CharField("vessel name", max_length=50)
     image_url = models.URLField("image URLl", blank=True, null=True)
@@ -36,14 +39,14 @@ class Sheet(models.Model):
 
 class MusterCell(models.Model):
     column_no = models.IntegerField()
-    machine_string = models.CharField(max_length=50)
+    machine_string = models.CharField(max_length=STRING_LENGTH)
     confidence = models.FloatField()
-    corrected_string = models.CharField(max_length=50, blank=True, null=True)
-    value = models.CharField(max_length=50)
+    corrected_string = models.CharField(max_length=STRING_LENGTH, blank=True, null=True)
+    value = models.CharField(max_length=STRING_LENGTH)
 
 
 class DerivedCell(models.Model):
-    value = models.CharField(max_length=50)
+    value = models.CharField(max_length=STRING_LENGTH, blank=True, null=True)
 
 
 class MusterLine(models.Model):
@@ -81,6 +84,6 @@ class MusterLine(models.Model):
 
 class AncestryRecord(models.Model):
     muster_line = models.ForeignKey(MusterLine, on_delete=models.CASCADE)
-    type = models.CharField(max_length=50)
+    record_type = models.CharField(max_length=STRING_LENGTH)
     ancestry_url = models.URLField("Ancestry URL")
     confidence_score = models.FloatField()
