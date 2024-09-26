@@ -16,10 +16,11 @@ Web front-end and database interaction
 
 ```
 python manage.py makemigrations
- python manage.py migrate
+python manage.py migrate
 ```
 
 ## TOOD
 
+- run on server `python manage.py createsuperuser`
 - change from sqlite to PostgreSQL 
 
