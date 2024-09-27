@@ -16,6 +16,7 @@ Web front-end and database interaction
 
 ```
 python manage.py makemigrations
+python manage.py check
 python manage.py migrate
 ```
 
