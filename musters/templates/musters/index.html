@@ -1,14 +1,18 @@
 <!doctype html>
 <html lang="en-GB">
-  <head>
+<head>
     <!-- https://docs.djangoproject.com/en/dev/howto/static-files/ -->
     {% load static %}
-    <meta charset="utf-8" />
+    <meta charset="utf-8"/>
     <title>My test page</title>
-  </head>
-  <body>
-  <h1>My test page</h1>
-    <p><img src="{% static 'musters/cwb-hat.jpg' %}" alt="Hat"></p>
-    <p>This is my page</p>
-  </body>
+</head>
+<body>
+<img src="{% static 'musters/cwb-hat.jpg' %}" alt="Hat" align="right">
+<h1>Civil War Bluejackets</h1>
+<hr/>
+<p>Search boxes will go here</p>
+<hr/>
+<p>Results will go here</p>
+<hr/>
+</body>
 </html>
