@@ -5,6 +5,16 @@ from django.template import loader
 
 
 def index(request):
+    # main page for faceted search
     template = loader.get_template("musters/index.html")
     context = {}
     return HttpResponse(template.render(context, request))
+
+
+def detail(request, muster_line_id):
+    # page for one result
+    template = loader.get_template("musters/detail.html")
+    context = {}
+    return HttpResponse(template.render(context, request))
+
+
