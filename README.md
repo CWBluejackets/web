@@ -25,3 +25,14 @@ python manage.py migrate
 - run on server `python manage.py createsuperuser`
 - change from sqlite to PostgreSQL 
 
+### postgresql on server
+
+- see https://djangocentral.com/using-postgresql-with-django/
+
+```
+sudo -i
+sudo -u postgres psql
+CREATE DATABASE cwb ;
+CREATE USER cwb WITH ENCRYPTED PASSWORD '#####' ;
+\q
+```
