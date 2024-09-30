@@ -77,7 +77,7 @@ WSGI_APPLICATION = 'cwbweb.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-with open(os.path.join(os.environ['HOME'], '.cwb_django'), 'r') as f:
+with open(os.path.join(os.environ['HOME'], '.cwb_django.json'), 'r') as f:
     credentials = json.load(f)
 
 DATABASES = {
