@@ -13,16 +13,18 @@
 <hr/>
 
 <h2>Search</h2>
-<form action="/index" method="post">
+<form action="" method="post">
     {% csrf_token %}
     {{ form }}
-    <input type="submit" value="Search">
+    <input type="submit" value="Search"/>
+    <!-- not working yet:
+    <input type="reset" value="Clear"/>
+    -->
 </form>
 
 
 <h3>TO DO</h3>
 <ul>
-    <li>Populate boxes with values from previous GET using context</li>
     <li>Add a button to clear those boxes</li>
 </ul>
 
