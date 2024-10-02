@@ -6,5 +6,5 @@ from . import views
 
 urlpatterns = [
                   path('', views.index, name='index'),
-                  path("detail", views.index, name='detail'),
+                  path("detail", views.detail, name='detail'),
               ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

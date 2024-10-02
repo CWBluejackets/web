@@ -19,11 +19,11 @@ def index(request):
     # if a GET (or any other method) we'll create a blank form
     else:
         form = SearchForm()
+    return render(request, template_name="musters/index.html", context={"form": form})
 
-    return render(request, "index.html", {"form": form})
 
-
-def detail(request, muster_line_id):
+def detail(request):
+    # TODO obtain the result ID
     # page for one result
     template = loader.get_template("musters/detail.html")
     context = {}
