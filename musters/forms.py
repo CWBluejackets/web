@@ -1,0 +1,13 @@
+from django import forms
+
+
+class SearchForm(forms.Form):
+    MAX_RESULTS_CHOICES = ((str(i), str(i)) for i in [25, 50, 100, 200])
+    personal_name = forms.CharField(label='Personal Name', max_length=100)
+    vessel = forms.CharField(label='Vessel', max_length=100)
+    year = forms.IntegerField(label='Year', min_value=1861, max_value=1865)
+    place_of_birth = forms.CharField(label='Place Of Birth', max_length=100)
+    max_results = forms.ChoiceField(label='Max results', choices=MAX_RESULTS_CHOICES)
+
+# to set initial values
+# f = ContactForm(initial={"subject": "Hi there!"})
