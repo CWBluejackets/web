@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from musters.models import MusterLine
 from django.template import loader
+from django.contrib.postgres.search import SearchVector
 
 
 def index(request):
