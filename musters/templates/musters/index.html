@@ -22,7 +22,6 @@
     -->
 </form>
 
-
 <h3>TO DO</h3>
 <ul>
     <li>Add a button to clear those boxes</li>
@@ -30,9 +29,16 @@
 
 <hr/>
 <h2>Results</h2>
-<p>Results will go here</p>
 
-
+<table>
+{% for result in results %}
+    <tr>
+        <td>{{ result.name }}</td>
+        <td>{{ result.vessel }}</td>
+        <td>{{ result.muster_date }}</td>
+    </tr>
+{% endfor %}
+</table>
 <hr/>
 </body>
 </html>

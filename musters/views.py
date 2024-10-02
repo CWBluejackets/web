@@ -16,10 +16,14 @@ def index(request):
     if request.method == "POST":
         # create a form instance and populate it with data from the request:
         form = SearchForm(request.POST)
+        # TODO add the search results
+        results = []
     # if a GET (or any other method) we'll create a blank form
     else:
         form = SearchForm()
-    return render(request, template_name="musters/index.html", context={"form": form})
+        results = []
+    return render(request, template_name="musters/index.html",
+                  context={"form": form, "results": results})
 
 
 def detail(request):
