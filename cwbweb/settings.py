@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.postgres',
     'django.contrib.staticfiles',
     'musters.apps.MustersConfig',
+    "rest_framework",
 ]
 
 MIDDLEWARE = [
