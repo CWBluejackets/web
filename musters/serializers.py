@@ -3,9 +3,9 @@ from rest_framework import serializers
 from .models import MusterLine, Muster, AncestryRecord, MusterCell, DerivedCell, Sheet, Vessel
 
 
-class MusterLineSerializer(serializers.ModelSerializer):
+class VesselSerializer(serializers.ModelSerializer):
     class Meta:
-        model = MusterLine
+        model = Vessel
         fields = '__all__'
 
 
@@ -15,9 +15,9 @@ class MusterSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class AncestryRecordSerializer(serializers.ModelSerializer):
+class SheetSerializer(serializers.ModelSerializer):
     class Meta:
-        model = AncestryRecord
+        model = Sheet
         fields = '__all__'
 
 
@@ -33,14 +33,13 @@ class DerivedCellSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class SheetSerializer(serializers.ModelSerializer):
+class MusterLineSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Sheet
+        model = MusterLine
         fields = '__all__'
 
 
-class VesselSerializer(serializers.ModelSerializer):
+class AncestryRecordSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Vessel
+        model = AncestryRecord
         fields = '__all__'
-
