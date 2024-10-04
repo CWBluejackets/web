@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from musters.models import MusterLine
+from .models import MusterLine
 
 
 class MusterLineSerializer(serializers.ModelSerializer):

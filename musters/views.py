@@ -3,7 +3,13 @@ from django.http import HttpResponse
 from musters.models import MusterLine
 from django.template import loader
 from django.contrib.postgres.search import SearchVector
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework import permissions
 
+from .models import MusterLine
+from .serializers import MusterLineSerializer
 from .forms import SearchForm
 
 
@@ -36,3 +42,31 @@ def detail(request):
     template = loader.get_template("musters/detail.html")
     context = {}
     return HttpResponse(template.render(context, request))
+
+
+class MusterLineApiView(APIView):
+    # add permission to check if user is authenticated
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        # TODO
+        lines = []
+        serializer = MusterLineSerializer(lines, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request, *args, **kwargs):
+        data = {
+            # input arguments:
+            # muster sheet
+            # row no
+            # column by type/workflow
+            # either ML string and confidence score
+            # or corrected string
+            # then set value
+        }
+        serializer = MusterLineSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

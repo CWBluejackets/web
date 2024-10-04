@@ -7,6 +7,7 @@ Web front-end and database interaction
 
 - https://docs.djangoproject.com/en/5.1/
 - https://www.django-rest-framework.org/tutorial/quickstart/
+- https://blog.logrocket.com/django-rest-framework-create-api/
 
 ### faceted search
 
