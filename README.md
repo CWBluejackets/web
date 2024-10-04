@@ -3,9 +3,10 @@ Web front-end and database interaction
 
 ## notes
 
-### Django
+### Django and REST
 
 - https://docs.djangoproject.com/en/5.1/
+- https://www.django-rest-framework.org/tutorial/quickstart/
 
 ### faceted search
 
