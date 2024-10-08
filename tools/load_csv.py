@@ -43,7 +43,7 @@ def process_file(metadata0: Metadata, filename: str):
             if i == 0:
                 columns = row
             else:
-                process_row(metadata0, columns, row)
+                process_row(sheet, metadata0, columns, row)
 
     # TODO
     return
@@ -76,7 +76,7 @@ def convert_date(date_string: str) -> date:
     return date(year, month, day)
 
 
-def process_row(metadata0, columns, row):
+def process_row(sheet, metadata0, columns, row):
     # TODO create row and cells
     return
 
