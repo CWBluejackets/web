@@ -14,7 +14,7 @@ STRING_LENGTH = 100
 
 
 class Vessel(models.Model):
-    name = models.CharField("vessel name", max_length=50)
+    name = models.CharField("vessel name", max_length=STRING_LENGTH)
     image_url = models.URLField("image URLl", blank=True, null=True)
     # or ImageField if that's what we want
     wiki_url = models.URLField("Wikipedia URL", blank=True, null=True)
@@ -31,7 +31,7 @@ class Muster(models.Model):
 
 class Sheet(models.Model):
     muster = models.ForeignKey(Muster, on_delete=models.CASCADE)
-    form_type = models.CharField(max_length=50)
+    form_type = models.CharField(max_length=STRING_LENGTH)
     nara_url = models.URLField("NARA URL", blank=True, null=True)
     nara_volume_no = models.IntegerField("NARA Volume")
     nara_sheet_no = models.IntegerField("NARA Sheet No")
