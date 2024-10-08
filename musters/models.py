@@ -14,7 +14,7 @@ STRING_LENGTH = 100
 
 
 class Vessel(models.Model):
-    name = models.CharField("vessel name", max_length=STRING_LENGTH)
+    name = models.CharField("vessel name", max_length=STRING_LENGTH, unique=True)
     image_url = models.URLField("image URLl", blank=True, null=True)
     # or ImageField if that's what we want
     wiki_url = models.URLField("Wikipedia URL", blank=True, null=True)
