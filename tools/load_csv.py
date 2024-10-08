@@ -1,0 +1,38 @@
+import argparse
+import json
+
+import psycopg2
+import csv
+
+
+def process_file(connection0, input_file0):
+    # TODO
+    return
+
+
+oparser = argparse.ArgumentParser(description="Load CSVs into the CWB database",
+                                  formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+
+oparser.add_argument('-c', dest='credentials_file',
+                     type=str,
+                     required=True,
+                     metavar='FILE.json',
+                     help='credentials file')
+
+oparser.add_argument('input_files',
+                     nargs='+',
+                     metavar='FILE.csv',
+                     help='input CSV files')
+
+options = oparser.parse_args()
+
+with open(options.credentials_file) as f:
+    credentials = json.load(f)
+
+psycopg2.connect("dbname=test user=postgres")
+
+connection = psycopg2.connect(dbname="musters", user=credentials['postgresql']['USER'],
+                              password=credentials['postgresql']['PASSWORD'], host='localhost')
+
+for input_file in options.input_files:
+    process_file(connection, input_file)
