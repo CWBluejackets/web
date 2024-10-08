@@ -4,6 +4,17 @@ import json
 import psycopg2
 import csv
 
+DB_NAME = 'cwb'
+
+# tables:
+#  public | musters_ancestryrecord     | table | cwb
+#  public | musters_derivedcell        | table | cwb
+#  public | musters_muster             | table | cwb
+#  public | musters_mustercell         | table | cwb
+#  public | musters_musterline         | table | cwb
+#  public | musters_sheet              | table | cwb
+#  public | musters_vessel             | table | cwb
+
 
 def process_file(connection0, input_file0):
     # TODO
@@ -31,7 +42,7 @@ with open(options.credentials_file) as f:
 
 psycopg2.connect("dbname=test user=postgres")
 
-connection = psycopg2.connect(dbname="musters", user=credentials['postgresql']['USER'],
+connection = psycopg2.connect(dbname=DB_NAME, user=credentials['postgresql']['USER'],
                               password=credentials['postgresql']['PASSWORD'], host='localhost')
 
 for input_file in options.input_files:
