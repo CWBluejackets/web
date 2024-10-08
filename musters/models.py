@@ -18,7 +18,7 @@ class Vessel(models.Model):
     image_url = models.URLField("image URLl", blank=True, null=True)
     # or ImageField if that's what we want
     wiki_url = models.URLField("Wikipedia URL", blank=True, null=True)
-    notes = models.TextField()
+    notes = models.TextField(blank=True, null=True)
 
 
 class Muster(models.Model):
