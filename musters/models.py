@@ -87,3 +87,4 @@ class AncestryRecord(models.Model):
     record_type = models.CharField(max_length=STRING_LENGTH)
     ancestry_url = models.URLField("Ancestry URL")
     confidence_score = models.FloatField()
+
