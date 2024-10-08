@@ -10,6 +10,7 @@ from tools.metadata_handling import Metadata, make_index_key_from_pathname
 DB_NAME = 'cwb'
 FILENAME_RE = re.compile(r'(\d+)_(.+)_(\d+)\.csv')
 
+
 # tables:
 # public | musters_ancestryrecord     | table | cwb
 # public | musters_derivedcell        | table | cwb
@@ -20,19 +21,34 @@ FILENAME_RE = re.compile(r'(\d+)_(.+)_(\d+)\.csv')
 # public | musters_vessel             | table | cwb
 
 
-def process_file(connection0, metadata: Metadata, filename: str):
+def process_file(connection0, metadata0: Metadata, filename: str):
     index_key = make_index_key_from_pathname(filename)
-    file_metadata = metadata.get_metadata(index_key)
-    data = []
+    file_metadata = metadata0.get_metadata(index_key)
+    vessel = file_metadata['vessel_ui']
+    volume = file_metadata['volume']
+    sheet = file_metadata['sheet']
+    form_type = file_metadata['type']
+    muster_date = file_metadata['muster_date']
+    nara_url = file_metadata['nara_url']
+    # TDDO SQL create sheet, vessel
     with open(filename) as f:
         reader = csv.reader(f)
         for i, row in enumerate(reader):
             if i == 0:
                 columns = row
             else:
-                data.append(row)
+                 process_row(connection0, metadata0, columns, row)
+
+
+
     # TODO
     return
+
+
+def process_row(connection0, metadata0, columns, row):
+    # TODO SQL create row and cells
+    return
+
 
 
 
