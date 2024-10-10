@@ -21,7 +21,11 @@ def index(request):
         form = SearchForm(request.GET)
         # TODO add the search results
         # https://docs.djangoproject.com/en/5.1/topics/db/queries/
-        results = []
+        # https://docs.djangoproject.com/en/5.1/topics/db/search/
+        results = MusterLine.objects.filter(name__value__icontains=form['personal_name'],
+                                            sheet__muster__vessel__name=form['vessel'],
+                                            )
+
     # fallback to blank form
     else:
         form = SearchForm()
