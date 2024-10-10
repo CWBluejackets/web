@@ -38,7 +38,6 @@ class Sheet(models.Model):
 
 
 class MusterCell(models.Model):
-    column_no = models.IntegerField()
     machine_string = models.CharField(max_length=STRING_LENGTH)
     confidence = models.FloatField()
     corrected_string = models.CharField(max_length=STRING_LENGTH, blank=True, null=True)
