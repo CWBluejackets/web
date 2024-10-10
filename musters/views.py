@@ -22,6 +22,8 @@ def index(request):
         # TODO add the search results
         # https://docs.djangoproject.com/en/5.1/topics/db/queries/
         # https://docs.djangoproject.com/en/5.1/topics/db/search/
+
+        # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
         results = MusterLine.objects.filter(name__value__icontains=form['personal_name'],
                                             sheet__muster__vessel__name=form['vessel'],
                                             )
