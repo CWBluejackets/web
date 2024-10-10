@@ -11,18 +11,18 @@ def index(request):
     # main page for faceted search
     template = loader.get_template("musters/index.html")
     context = {}
-    # if this is a POST request we need to process the form data
-    if request.method == "POST":
+    # if this is a GET request we need to process the form data
+    if request.method == "GET":
         # https://docs.djangoproject.com/en/5.1/ref/request-response/#django.http.QueryDict
-        for k, v in request.POST.items():
-            if not k.endswith("token"):
-                print(f'POST: {k}: {v}')
+        for k, v in request.GET.items():
+            if not k.endswith('token'):
+                print(f'GET: {k}: {v}')
         # create a form instance and populate it with data from the request:
-        form = SearchForm(request.POST)
+        form = SearchForm(request.GET)
         # TODO add the search results
         # https://docs.djangoproject.com/en/5.1/topics/db/queries/
         results = []
-    # if a GET (or any other method) we'll create a blank form
+    # fallback to blank form
     else:
         form = SearchForm()
         results = []
