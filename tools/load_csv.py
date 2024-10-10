@@ -36,7 +36,9 @@ def process_file(metadata0: Metadata, filename: str):
     vessel = get_or_create_vessel(vessel_name)
     muster = get_or_create_muster(vessel, muster_date)
     sheet = Sheet(muster=muster, form_type=form_type, nara_url=nara_url,
-                  nara_sheet_no=sheet_number, nara_volume_no=volume)
+                  nara_sheet_no=sheet_number, nara_volume_no=volume,
+                  filename=filename)
+    sheet.save()
     with open(filename) as f:
         reader = csv.reader(f)
         for i, row in enumerate(reader):
@@ -45,6 +47,7 @@ def process_file(metadata0: Metadata, filename: str):
                 column_map = make_column_map(columns)
             else:
                 process_row(sheet, metadata0, column_map, row)
+    sheet.save()
     return
 
 
@@ -94,6 +97,7 @@ def convert_date(date_string: str) -> date:
 def process_row(sheet, metadata0, column_map, row):
     row_no = row[0]
     muster_line = MusterLine(sheet=sheet, row_no=row_no)
+    muster_line.save()
     if '21955' in column_map:
         muster_line.name = create_cell(muster_line, row, column_map['21955'])
     if '21969' in column_map:
@@ -116,6 +120,7 @@ def process_row(sheet, metadata0, column_map, row):
         muster_line.eyes_hair_complexion = create_cell(muster_line, row, column_map['22044'])
     if '22045' in column_map:
         muster_line.height = create_cell(muster_line, row, column_map['22045'])
+    muster_line.save()
     return muster_line
 
 
@@ -127,6 +132,7 @@ def create_cell(muster_line, row, start_column):
     confidence = row[start_column + 2]
     value = machine_string
     cell = MusterCell(machine_string= machine_string, confidence=confidence, value=value)
+    cell.save()
     return cell
 
 

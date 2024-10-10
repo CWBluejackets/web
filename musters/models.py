@@ -31,6 +31,7 @@ class Muster(models.Model):
 
 class Sheet(models.Model):
     muster = models.ForeignKey(Muster, on_delete=models.CASCADE)
+    filename = models.CharField(max_length=STRING_LENGTH, null=True, blank=True)
     form_type = models.CharField(max_length=STRING_LENGTH)
     nara_url = models.URLField("NARA URL", blank=True, null=True)
     nara_volume_no = models.IntegerField("NARA Volume")
