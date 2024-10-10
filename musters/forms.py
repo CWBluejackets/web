@@ -14,7 +14,6 @@ class SearchForm(forms.Form):
     place_of_birth = forms.CharField(label='Place Of Birth', max_length=100,
                                      required=False)
     page_results = forms.ChoiceField(label='Results per page', choices=RESULTS_CHOICES,
-                                     initial=str(RESULTS_CHOICES_BASE[0]))
+                                     required=False)
+    # choice field picks up the first option by default
 
-# to set initial values
-# f = ContactForm(initial={"subject": "Hi there!"})
