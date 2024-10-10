@@ -8,7 +8,7 @@ import csv
 from django.db.models import ObjectDoesNotExist
 
 from tools.metadata_handling import Metadata, make_index_key_from_pathname
-from musters.models import Vessel, Sheet, Muster
+from musters.models import Vessel, Sheet, Muster, MusterLine, MusterCell
 
 DB_NAME = 'cwb'
 FILENAME_RE = re.compile(r'(\d+)_(.+)_(\d+)\.csv')
@@ -42,11 +42,14 @@ def process_file(metadata0: Metadata, filename: str):
         for i, row in enumerate(reader):
             if i == 0:
                 columns = row
+                column_map = make_column_map(columns)
             else:
-                process_row(sheet, metadata0, columns, row)
-
-    # TODO
+                process_row(sheet, metadata0, column_map, row)
     return
+
+
+def make_column_map(columns):
+    return {column: columns.index(column) for column in columns[1::4]}
 
 
 def get_or_create_vessel(vessel_name: str):
@@ -76,11 +79,55 @@ def convert_date(date_string: str) -> date:
     return date(year, month, day)
 
 
-def process_row(sheet, metadata0, columns, row):
-    # TODO create row and cells
-    return
+# 21955 Names
+# 21969 Ratings
+# 21986 Where Born
+# 21987 Occupation
+# 22014 Age
+# 22015 Where Enlisted
+# 22016 Date of Enlistment
+# 22031 Ship's Number
+# 22038 Term of Enlistment
+# 22044 Eyes, Hair & Complexion
+# 22045 Height
+
+def process_row(sheet, metadata0, column_map, row):
+    row_no = row[0]
+    muster_line = MusterLine(sheet=sheet, row_no=row_no)
+    if '21955' in column_map:
+        muster_line.name = create_cell(muster_line, row, column_map['21955'])
+    if '21969' in column_map:
+        muster_line.rating = create_cell(muster_line, row, column_map['21969'])
+    if '21986' in column_map:
+        muster_line.where_born = create_cell(muster_line, row, column_map['21986'])
+    if '21987' in column_map:
+        muster_line.occupation = create_cell(muster_line, row, column_map['21987'])
+    if '22014' in column_map:
+        muster_line.age = create_cell(muster_line, row, column_map['22014'])
+    if '22015' in column_map:
+        muster_line.where_enlisted = create_cell(muster_line, row, column_map['22015'])
+    if '22016' in column_map:
+        muster_line.date_of_enlistment = create_cell(muster_line, row, column_map['22016'])
+    if '22031' in column_map:
+        muster_line.ship_no = create_cell(muster_line, row, column_map['22031'])
+    if '22038' in column_map:
+        muster_line.term_of_enlistment = create_cell(muster_line, row, column_map['22038'])
+    if '22044' in column_map:
+        muster_line.eyes_hair_complexion = create_cell(muster_line, row, column_map['22044'])
+    if '22045' in column_map:
+        muster_line.height = create_cell(muster_line, row, column_map['22045'])
+    return muster_line
 
 
+def create_cell(muster_line, row, start_column):
+    if row[start_column + 1] == 'blank':
+        machine_string = ''
+    else:
+        machine_string = row[start_column]
+    confidence = row[start_column + 2]
+    value = machine_string
+    cell = MusterCell(machine_string= machine_string, confidence=confidence, value=value)
+    return cell
 
 
 oparser = argparse.ArgumentParser(description="Load CSVs into the CWB database",
