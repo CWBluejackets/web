@@ -19,14 +19,20 @@ def index(request):
                 print(f'GET: {k}: {v}')
         # create a form instance and populate it with data from the request:
         form = SearchForm(request.GET)
+        # do nothing if the form is completely empty (usually the first time)
+        if any([form.personal_name, form.vessel, form.place_of_birth]):
+            # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
+            results = MusterLine.objects.filter(name__value__icontains=form['personal_name'],
+                                                sheet__muster__vessel__name__icontains=form['vessel'],
+                                                place_of_birth__value__icontains=form['place_of_birth'],
+                                                sheet__muster__date__lte=form['start_date'],
+                                                sheet__muster__date__gte=form['end_date']
+                                                )
+
         # TODO add the search results
         # https://docs.djangoproject.com/en/5.1/topics/db/queries/
         # https://docs.djangoproject.com/en/5.1/topics/db/search/
 
-        # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
-        results = MusterLine.objects.filter(name__value__icontains=form['personal_name'],
-                                            sheet__muster__vessel__name=form['vessel'],
-                                            )
 
     # fallback to blank form
     else:

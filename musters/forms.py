@@ -1,4 +1,5 @@
 from django import forms
+import datetime
 
 RESULTS_CHOICES_BASE = [25, 50, 100, 200]
 
@@ -9,8 +10,10 @@ class SearchForm(forms.Form):
                                     required=False)
     vessel = forms.CharField(label='Vessel', max_length=100,
                              required=False)
-    year = forms.IntegerField(label='Year', min_value=1861, max_value=1865,
-                              required=False)
+    start_date = forms.DateField(label='Start Date', required=False,
+                                 initial = datetime.date(1861, 1, 1))
+    end_date = forms.DateField(label='End Date', required=False,
+                               initial = datetime.date(1865, 12, 31))
     place_of_birth = forms.CharField(label='Place Of Birth', max_length=100,
                                      required=False)
     page_results = forms.ChoiceField(label='Results per page', choices=RESULTS_CHOICES,
