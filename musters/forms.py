@@ -1,7 +1,7 @@
 from django import forms
 import datetime
 
-from models import STRING_LENGTH
+from .models import STRING_LENGTH
 
 RESULTS_CHOICES_BASE = [25, 50, 100, 200]
 
