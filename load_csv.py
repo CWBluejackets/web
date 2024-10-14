@@ -142,39 +142,39 @@ def create_cell(muster_line, row, start_column):
     cell.save()
     return cell
 
+if __name__ == '__main__':
+    oparser = argparse.ArgumentParser(description="Load CSVs into the CWB database",
+                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
-oparser = argparse.ArgumentParser(description="Load CSVs into the CWB database",
-                                  formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    oparser.add_argument('-c', dest='credentials_file',
+                         type=str,
+                         required=True,
+                         metavar='FILE.json',
+                         help='credentials file')
 
-oparser.add_argument('-c', dest='credentials_file',
-                     type=str,
-                     required=True,
-                     metavar='FILE.json',
-                     help='credentials file')
+    oparser.add_argument('-m', dest='muster_log',
+                         type=str,
+                         required=True,
+                         metavar='FILE.csv',
+                         help='muster log file')
 
-oparser.add_argument('-m', dest='muster_log',
-                     type=str,
-                     required=True,
-                     metavar='FILE.csv',
-                     help='muster log file')
+    oparser.add_argument('-M', dest='muster_inventory',
+                         type=str,
+                         required=True,
+                         metavar='FILE.csv',
+                         help='muster log file')
 
-oparser.add_argument('-M', dest='muster_inventory',
-                     type=str,
-                     required=True,
-                     metavar='FILE.csv',
-                     help='muster log file')
+    oparser.add_argument('input_files',
+                         nargs='+',
+                         metavar='FILE.csv',
+                         help='input CSV files')
 
-oparser.add_argument('input_files',
-                     nargs='+',
-                     metavar='FILE.csv',
-                     help='input CSV files')
+    options = oparser.parse_args()
 
-options = oparser.parse_args()
+    with open(options.credentials_file) as f:
+        credentials = json.load(f)
 
-with open(options.credentials_file) as f:
-    credentials = json.load(f)
+    metadata = Metadata(options.muster_log, options.muster_inventory)
 
-metadata = Metadata(options.muster_log, options.muster_inventory)
-
-for input_file in options.input_files:
-    process_file(metadata, input_file)
+    for input_file in options.input_files:
+        process_file(metadata, input_file)
