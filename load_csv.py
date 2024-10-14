@@ -1,14 +1,21 @@
 import argparse
+import csv
 import json
+import os
 import re
+import sys
 from datetime import date
 
-import psycopg2
-import csv
-from django.db.models import ObjectDoesNotExist
-
 from tools.metadata_handling import Metadata, make_index_key_from_pathname
-from musters.models import Vessel, Sheet, Muster, MusterLine, MusterCell
+
+# https://stackoverflow.com/questions/32088702/using-django-for-cli-tool
+if __name__ == '__main__':
+    sys.path.append(os.getcwd())
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "main.settings")
+    import django
+    print('FOO!')
+    django.setup()
+    from musters.models import Vessel, Sheet, Muster, MusterLine, MusterCell
 
 DB_NAME = 'cwb'
 FILENAME_RE = re.compile(r'(\d+)_(.+)_(\d+)\.csv')
