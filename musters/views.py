@@ -1,3 +1,5 @@
+import datetime
+
 from django.db.models.expressions import result
 from django.shortcuts import render
 from django.http import HttpResponse
@@ -20,20 +22,42 @@ def index(request):
     # create a form instance and populate it with data from the request:
     form = SearchForm(request.GET)
     # do nothing if the form is completely empty (usually the first time)
+    search_arguments = {}
     personal_name = request.GET.get('personal_name')
+    if personal_name:
+        search_arguments['name__value__icontains'] = personal_name
     vessel = request.GET.get('vessel')
+    if vessel:
+        search_arguments['sheet__muster__vessel__name__icontains'] = vessel
     place_of_birth = request.GET.get('place_of_birth')
+    if place_of_birth:
+        search_arguments['where_born__value__icontains'] = place_of_birth
+
+    # GET: start_date_month: 3
+    # GET: start_date_day: 5
+    # GET: start_date_year: 1862
+    # GET: end_date_month:
+    # GET: end_date_day:
+    # GET: end_date_year:
+    if request.GET.get('start_date_year'):
+        month = request.GET.get('start_date_month') or 1
+        day = request.GET.get('start_date_day') or 1
+        start_date = datetime.date(year=int(request.GET.get('start_date_year')),
+                                   month=int(month), day=int(day))
+        search_arguments['sheet__muster__date__lte'] = start_date
+    if request.GET.get('end_date_year'):
+        month = request.GET.get('end_date_month') or 1
+        day = request.GET.get('end_date_day') or 1
+        end_date = datetime.date(year=int(request.GET.get('end_date_year')),
+                                 month=int(month), day=int(day))
+        search_arguments['sheet__muster__date__gte'] = end_date
     start_date = request.GET.get('start_date') or DEFAULT_START_DATE
     end_date = request.GET.get('end_date') or DEFAULT_END_DATE
 
     if any([personal_name, vessel, place_of_birth]):
         # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
-        results = MusterLine.objects.filter(name__value__icontains=personal_name,
-                                            sheet__muster__vessel__name__icontains=vessel,
-                                            where_born__value__icontains=place_of_birth,
-                                            sheet__muster__date__lte=start_date,
-                                            sheet__muster__date__gte=end_date
-                                            )
+        print(search_arguments)
+        results = MusterLine.objects.filter(**search_arguments)
     else:
         results = []
     # TODO add the search results
