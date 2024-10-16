@@ -3,8 +3,8 @@ import re
 
 from django.core.management.base import BaseCommand
 
-from _csv_tool import process_file
-from _metadata_handling import Metadata
+from musters.management.commands._csv_tool import process_file
+from musters.management.commands._metadata_handling import Metadata
 
 # TODO
 # https://docs.djangoproject.com/en/dev/howto/custom-management-commands/

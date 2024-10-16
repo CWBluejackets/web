@@ -2,7 +2,7 @@ import csv
 import re
 from datetime import date
 
-from _metadata_handling import Metadata, make_index_key_from_pathname
+from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
 from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster
 
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
