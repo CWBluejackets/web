@@ -51,7 +51,7 @@ def get_or_create_vessel(vessel_name: str):
 def get_or_create_muster(vessel, muster_date_str):
     muster_date = convert_date(muster_date_str)
     try:
-        muster = Muster.objects.get(vessel=vessel, muster_date=muster_date)
+        muster = Muster.objects.get(vessel=vessel, date=muster_date)
     except Muster.DoesNotExist:
         muster = Muster(vessel=vessel, date=muster_date)
         muster.save()
