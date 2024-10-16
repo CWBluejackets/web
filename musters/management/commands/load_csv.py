@@ -24,19 +24,19 @@ class Command(BaseCommand):
         parser.add_argument('-c', dest='credentials_file',
                             type=str,
                             required=True,
-                            metavar='FILE.json',
+                            metavar='CREDENTIALS.json',
                             help='credentials file')
 
         parser.add_argument('-m', dest='muster_log',
                             type=str,
                             required=True,
-                            metavar='FILE.csv',
+                            metavar='MASTER_LOG.csv',
                             help='muster log file')
 
         parser.add_argument('-M', dest='muster_inventory',
                             type=str,
                             required=True,
-                            metavar='FILE.csv',
+                            metavar='MUSTER_INVENTORY.csv',
                             help='muster log file')
 
     def handle(self, *args, **options):
