@@ -35,13 +35,38 @@
 <h2>Results</h2>
 
 <table>
-{% for result in results %}
     <tr>
-        <td>{{ result.name }}</td>
-        <td>{{ result.vessel }}</td>
-        <td>{{ result.muster_date }}</td>
+        <th>Vessel</th>
+        <th>Muster date</th>
+        <th>Name</th>
+        <th>Rating</th>
+        <th>Where born</th>
+        <th>Where enlisted</th>
+        <th>Date of enlistment</th>
+        <th>Term of enlistment</th>
+        <th>Occupation</th>
+        <th>Age</th>
+        <th>Eyes hair complexion</th>
+        <th>Height</th>
+        <th>Ship's number</th>
     </tr>
-{% endfor %}
+    {% for result in results %}
+    <tr>
+        <td>{{ result.sheet.muster.vessel.name }}</td>
+        <td>{{ result.sheet.muster.date }}</td>
+        <td>{{ result.name.value }}</td>
+        <td>{{ result.rating.value }}</td>
+        <td>{{ result.where_born.value }}</td>
+        <td>{{ result.where_enlisted.value }}</td>
+        <td>{{ result.date_of_enlistment.value }}</td>
+        <td>{{ result.term_of_enlistment.value }}</td>
+        <td>{{ result.occupation.value }}</td>
+        <td>{{ result.age.value }}</td>
+        <td>{{ result.eyes_hair_complexion.value }}</td>
+        <td>{{ result.height.value }}</td>
+        <td>{{ result.ship_no.value }}</td>
+    </tr>
+    {% endfor %}
 </table>
 <hr/>
 </body>
