@@ -56,8 +56,9 @@ def index(request):
 
     if any([personal_name, vessel, place_of_birth]):
         # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
-        print(search_arguments)
+        print(f'Arguments: {search_arguments}')
         results = MusterLine.objects.filter(**search_arguments)
+        print(f'Number of results: {len(results)}')
     else:
         results = []
     # TODO add the search results
