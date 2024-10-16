@@ -2,7 +2,7 @@ import csv
 import os.path
 import re
 
-# COPIED FROM bluejackets/jade-SimpleHTR for consistency
+# COPIED FROM bluejackets/jade-SimpleHTR FOR CONSISTENCY
 
 WHITESPACE = re.compile(r'\s+')
 INTEGER = re.compile(r'\d+')

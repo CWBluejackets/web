@@ -9,6 +9,12 @@ DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
 
 
 def process_file(metadata0: Metadata, filename: str):
+    """
+    Create a sheet and add it and its lines to the database.
+    :param metadata0: object derived from muster log and inventory
+    :param filename: CSV file name
+    :return:
+    """
     index_key = make_index_key_from_pathname(filename)
     file_metadata = metadata0.get_metadata(index_key)
     vessel_name = file_metadata['vessel_ui']
@@ -36,10 +42,20 @@ def process_file(metadata0: Metadata, filename: str):
 
 
 def make_column_map(columns):
+    """
+    Index the workflows in the CSV header row.
+    :param columns: CSV header row
+    :return: column position numbers to workflows
+    """
     return {column: columns.index(column) for column in columns[1::4]}
 
 
 def get_or_create_vessel(vessel_name: str):
+    """
+    Get or create the model's vessel object based on name.
+    :param vessel_name: vessel name
+    :return: Vessel object
+    """
     try:
         vessel = Vessel.objects.get(name=vessel_name)
     except Vessel.DoesNotExist:
@@ -49,6 +65,12 @@ def get_or_create_vessel(vessel_name: str):
 
 
 def get_or_create_muster(vessel, muster_date_str):
+    """
+    Get or create the model's muster object based on vessel and date.
+    :param vessel: vessel object (not name)
+    :param muster_date_str: date string obtained from the metadata
+    :return: Muster object
+    """
     muster_date = convert_date(muster_date_str)
     try:
         muster = Muster.objects.get(vessel=vessel, date=muster_date)
@@ -59,6 +81,11 @@ def get_or_create_muster(vessel, muster_date_str):
 
 
 def convert_date(date_string: str) -> date:
+    """
+    Convert date string from metadata to date object
+    :param date_string: e.g. "28/01/63"
+    :return: e.g. date(1863, 02, 28)
+    """
     match = DATE_RE.fullmatch(date_string)
     day = int(match.group(1))
     month = int(match.group(2))
@@ -79,6 +106,14 @@ def convert_date(date_string: str) -> date:
 # 22045 Height
 
 def process_row(sheet, metadata0, column_map, row):
+    """
+    Process one row of the sheet and populate the database.
+    :param sheet: Sheet object
+    :param metadata0: derived from muster log and inventory
+    :param column_map: index of columns and workflows
+    :param row: CSV row as list of str
+    :return: MusterLine object after saving
+    """
     row_no = row[0]
     muster_line = MusterLine(sheet=sheet, row_no=row_no)
     muster_line.save()
@@ -109,6 +144,13 @@ def process_row(sheet, metadata0, column_map, row):
 
 
 def create_cell(muster_line, row, start_column):
+    """
+    Add MusterCell object to the database.
+    :param muster_line: MusterLine object
+    :param row: CSV row as list of str
+    :param start_column: number of a column with a workflow number in the heading and HTR output in the cell
+    :return: MusterCell object after saving
+    """
     if row[start_column + 1] == 'blank':
         machine_string = ''
     else:

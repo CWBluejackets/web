@@ -6,8 +6,16 @@ from django.core.management.base import BaseCommand
 from musters.management.commands._csv_tool import process_file
 from musters.management.commands._metadata_handling import Metadata
 
-# TODO
 # https://docs.djangoproject.com/en/dev/howto/custom-management-commands/
+
+# USAGE:
+# conda activate cwbweb
+# python manage.py load_csv <OPTIONS AND ARGUMENTS>
+# python manage.py load_csv -c ~/.cwb_django.json -m path/to/Master_Sheet_Entry_Log.csv
+#                           -M path/to/Muster_Roll_Inventory.csv
+#                           path/to/pipeline/output/105_delaware_0007.csv
+#                           path/to/pipeline/output/120_estrella_0011.csv
+
 
 DB_NAME = 'cwb'
 FILENAME_RE = re.compile(r'(\d+)_(.+)_(\d+)\.csv')
