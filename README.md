@@ -36,3 +36,9 @@ CREATE DATABASE cwb ;
 CREATE USER cwb WITH ENCRYPTED PASSWORD '#####' ;
 \q
 ```
+
+## command for loading data
+
+- https://stackoverflow.com/questions/16853649/how-to-execute-a-python-script-from-the-django-shell
+- https://docs.djangoproject.com/en/dev/howto/custom-management-commands/
+

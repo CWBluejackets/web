@@ -6,7 +6,12 @@ import re
 import sys
 from datetime import date
 
-from tools.metadata_handling import Metadata, make_index_key_from_pathname
+from _metadata_handling import Metadata, make_index_key_from_pathname
+
+# TODO
+# https://docs.djangoproject.com/en/dev/howto/custom-management-commands/
+
+
 
 # https://stackoverflow.com/questions/32088702/using-django-for-cli-tool
 if __name__ == '__main__':
