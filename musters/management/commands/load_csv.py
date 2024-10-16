@@ -6,25 +6,56 @@ import re
 import sys
 from datetime import date
 
+from django.core.management.base import BaseCommand, CommandError
+
 from _metadata_handling import Metadata, make_index_key_from_pathname
+from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster
 
 # TODO
 # https://docs.djangoproject.com/en/dev/howto/custom-management-commands/
 
-
-
-# https://stackoverflow.com/questions/32088702/using-django-for-cli-tool
-if __name__ == '__main__':
-    sys.path.append(os.getcwd())
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "main.settings")
-    import django
-    print('FOO!')
-    django.setup()
-    from musters.models import Vessel, Sheet, Muster, MusterLine, MusterCell
-
 DB_NAME = 'cwb'
 FILENAME_RE = re.compile(r'(\d+)_(.+)_(\d+)\.csv')
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
+
+
+class Command(BaseCommand):
+    help = 'Load data from CSV files'
+
+    def add_arguments(self, parser):
+        # Positional arguments
+        parser.add_argument("input_files", nargs="+", type=str)
+
+        # Named (optional) arguments
+        parser.add_argument('-c', dest='credentials_file',
+                            type=str,
+                            required=True,
+                            metavar='FILE.json',
+                            help='credentials file')
+
+        parser.add_argument('-m', dest='muster_log',
+                            type=str,
+                            required=True,
+                            metavar='FILE.csv',
+                            help='muster log file')
+
+        parser.add_argument('-M', dest='muster_inventory',
+                            type=str,
+                            required=True,
+                            metavar='FILE.csv',
+                            help='muster log file')
+
+    def handle(self, *args, **options):
+        # if options["delete"]:
+        #    poll.delete()
+        with open(options['credentials_file']) as f:
+            credentials = json.load(f)
+
+        metadata = Metadata(options['muster_log'], options['muster_inventory'])
+
+        for input_file in options['input_files']:
+            process_file(metadata, input_file)
+
 
 # tables:
 # public | musters_ancestryrecord     | table | cwb
@@ -143,43 +174,8 @@ def create_cell(muster_line, row, start_column):
         machine_string = row[start_column]
     confidence = row[start_column + 2]
     value = machine_string
-    cell = MusterCell(machine_string= machine_string, confidence=confidence, value=value)
+    cell = MusterCell(machine_string=machine_string, confidence=confidence, value=value)
     cell.save()
     return cell
 
-if __name__ == '__main__':
-    oparser = argparse.ArgumentParser(description="Load CSVs into the CWB database",
-                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 
-    oparser.add_argument('-c', dest='credentials_file',
-                         type=str,
-                         required=True,
-                         metavar='FILE.json',
-                         help='credentials file')
-
-    oparser.add_argument('-m', dest='muster_log',
-                         type=str,
-                         required=True,
-                         metavar='FILE.csv',
-                         help='muster log file')
-
-    oparser.add_argument('-M', dest='muster_inventory',
-                         type=str,
-                         required=True,
-                         metavar='FILE.csv',
-                         help='muster log file')
-
-    oparser.add_argument('input_files',
-                         nargs='+',
-                         metavar='FILE.csv',
-                         help='input CSV files')
-
-    options = oparser.parse_args()
-
-    with open(options.credentials_file) as f:
-        credentials = json.load(f)
-
-    metadata = Metadata(options.muster_log, options.muster_inventory)
-
-    for input_file in options.input_files:
-        process_file(metadata, input_file)
