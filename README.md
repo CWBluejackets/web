@@ -42,3 +42,9 @@ CREATE USER cwb WITH ENCRYPTED PASSWORD '#####' ;
 - https://stackoverflow.com/questions/16853649/how-to-execute-a-python-script-from-the-django-shell
 - https://docs.djangoproject.com/en/dev/howto/custom-management-commands/
 
+## Server configuration
+
+- https://nginx.org/en/docs/beginners_guide.html
+- https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu
+
+
