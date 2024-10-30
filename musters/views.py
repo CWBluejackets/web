@@ -62,14 +62,16 @@ def index(request):
         print(f'Arguments: {search_arguments}')
         results = MusterLine.objects.filter(**search_arguments)
         print(f'Number of results: {len(results)}')
+        searching = True
     else:
         results = []
+        searching = False
 
     # https://docs.djangoproject.com/en/5.1/topics/pagination/
     page_obj = Paginator(results, get_page_size(request))
-
     return render(request, template_name="musters/index.html",
-                  context={"form": form, "results": results,
+                  context={"form": form,
+                           "searching": searching,
                            "page_obj": page_obj})
 
 

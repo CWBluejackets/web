@@ -22,17 +22,9 @@
     -->
 </form>
 
-<h3>TO DO</h3>
-<ul>
-    <li>Add a button to clear those boxes</li>
-    <li>Add a button to download full results as CSV</li>
-    <li>Show number of matches for the search</li>
-    <li>pagination of results</li>
-    <li>Try to deduplicate across musters</li>
-</ul>
+{% if searching %}
 
 <hr/>
-
 <h2>Results</h2>
 
 <table>
@@ -88,6 +80,18 @@
     </span>
 </div>
 
+{% endif %}
+
 <hr/>
+
+<h3>TO DO</h3>
+<ul>
+    <li>Add a button to clear those boxes</li>
+    <li>Add a button to download full results as CSV</li>
+    <li>Show number of matches for the search</li>
+    <li>pagination of results</li>
+    <li>Try to deduplicate across musters</li>
+</ul>
+
 </body>
 </html>
