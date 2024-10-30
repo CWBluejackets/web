@@ -8,8 +8,10 @@ from musters.models import MusterLine
 from django.template import loader
 from django.contrib.postgres.search import SearchVector
 
-from .forms import SearchForm, DEFAULT_START_DATE, DEFAULT_END_DATE
+from .forms import SearchForm, DEFAULT_START_DATE, DEFAULT_END_DATE, PAGE_SIZES
 
+
+DEFAULT_PAGE_SIZE = PAGE_SIZES[0]
 
 def index(request):
     # main page for search
@@ -64,7 +66,7 @@ def index(request):
         results = []
 
     # https://docs.djangoproject.com/en/5.1/topics/pagination/
-    page_obj = Paginator(results, request.GET.page_results)
+    page_obj = Paginator(results, get_page_size(request))
 
     return render(request, template_name="musters/index.html",
                   context={"form": form, "results": results,
@@ -77,3 +79,13 @@ def detail(request):
     template = loader.get_template("musters/detail.html")
     context = {}
     return HttpResponse(template.render(context, request))
+
+
+def get_page_size(request):
+    size_str = request.GET.get('page_size')
+    if size_str:
+        size = int(size_str)
+    else:
+        size = DEFAULT_PAGE_SIZE
+    return size
+
