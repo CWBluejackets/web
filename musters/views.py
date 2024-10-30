@@ -1,5 +1,6 @@
 import datetime
 
+from django.core.paginator import Paginator
 from django.db.models.expressions import result
 from django.shortcuts import render
 from django.http import HttpResponse
@@ -11,7 +12,7 @@ from .forms import SearchForm, DEFAULT_START_DATE, DEFAULT_END_DATE
 
 
 def index(request):
-    # main page for faceted search
+    # main page for search
     template = loader.get_template("musters/index.html")
     context = {}
     # if this is a GET request we need to process the form data
@@ -61,11 +62,13 @@ def index(request):
         print(f'Number of results: {len(results)}')
     else:
         results = []
-    # TODO add the search results
-    # https://docs.djangoproject.com/en/5.1/topics/db/queries/
-    # https://docs.djangoproject.com/en/5.1/topics/db/search/
+
+    # https://docs.djangoproject.com/en/5.1/topics/pagination/
+    page_obj = Paginator(results, request.GET.page_results)
+
     return render(request, template_name="musters/index.html",
-                  context={"form": form, "results": results})
+                  context={"form": form, "results": results,
+                           "page_obj": page_obj})
 
 
 def detail(request):
