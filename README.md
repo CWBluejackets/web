@@ -1,9 +1,6 @@
-# web
-Web front-end and database interaction
+# Web front-end and database interaction
 
-## notes
-
-### Django
+## Django
 
 - https://docs.djangoproject.com/en/5.1/
 
@@ -20,12 +17,7 @@ python manage.py check
 python manage.py migrate
 ```
 
-## TOOD
-
-- run on server `python manage.py createsuperuser`
-- change from sqlite to PostgreSQL 
-
-### postgresql on server
+## postgresql on server
 
 - see https://djangocentral.com/using-postgresql-with-django/
 
@@ -41,4 +33,15 @@ CREATE USER cwb WITH ENCRYPTED PASSWORD '#####' ;
 
 - https://stackoverflow.com/questions/16853649/how-to-execute-a-python-script-from-the-django-shell
 - https://docs.djangoproject.com/en/dev/howto/custom-management-commands/
+- `python manage.py load_csv -c CREDENTIALS_FILE 150_kickapoo.csv 151_karp.csv ...`
 
+<<<<<<< Updated upstream
+=======
+## Server configuration (WIP)
+
+- https://nginx.org/en/docs/beginners_guide.html
+- https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu
+- https://realpython.com/django-nginx-gunicorn/
+
+
+>>>>>>> Stashed changes
