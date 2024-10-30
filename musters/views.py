@@ -60,18 +60,27 @@ def index(request):
     if any([personal_name, vessel, place_of_birth]):
         # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
         print(f'Arguments: {search_arguments}')
-        results = MusterLine.objects.filter(**search_arguments)
-        print(f'Number of results: {len(results)}')
+        # ordering required for pagination
+        results = MusterLine.objects.filter(**search_arguments).order_by("name")
+        nbr_results = len(results)
+        print(f'Number of results: {nbr_results}')
         searching = True
+        page_size = get_page_size(request)
+        # https://docs.djangoproject.com/en/5.1/topics/pagination/
+        page_nbr = request.GET.get("page")
+        paginator = Paginator(results, page_size)  # Show 25 contacts per page.
+        page_number = request.GET.get("page")
+        page_obj = paginator.get_page(page_number)
+        print(f'Page size {page_size}, number {page_nbr}')
     else:
-        results = []
+        nbr_results = 0
+        page_obj = None
         searching = False
 
-    # https://docs.djangoproject.com/en/5.1/topics/pagination/
-    page_obj = Paginator(results, get_page_size(request))
     return render(request, template_name="musters/index.html",
                   context={"form": form,
                            "searching": searching,
+                           "nbr_results": nbr_results,
                            "page_obj": page_obj})
 
 
