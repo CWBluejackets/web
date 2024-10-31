@@ -59,7 +59,7 @@ def resolve_general_ditto(previous_value: str, literal: str) -> str:
         else:
             accumulator.append(current_token)
     if len(previous_tokens) > len(current_tokens):
-        accumulator.append(previous_tokens[len(current_tokens):])
+        accumulator.extend(previous_tokens[len(current_tokens):])
     return ' '.join(accumulator)
 
 
