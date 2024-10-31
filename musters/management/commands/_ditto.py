@@ -1,6 +1,7 @@
 import re
 
-DITTO = re.compile(r'(")|([Dd]o(\.)?)|([Dd]itto)')
+DITTO = re.compile(r'(")|([Dd]o(\.)?)|([Dd]itto(\.)?)')
+ALL_DITTO = re.compile(r'\s*(((")|([Dd]o(\.)?)|([Dd]itto))\s*)+')
 
 
 def count_dittos(s: str) -> int:
@@ -32,13 +33,42 @@ def resolve_row(previous_values: dict, current_row, column_map: dict) -> dict:
 
 
 def resolve_cell(previous_value: str, literal: str, workflow_id: str) -> str:
-    nbr = count_dittos(literal)
-    if nbr:
-        result = ''
-        # TODO
-    else:
-        result = literal
-    return result
+    # if it's all ditto(s) and perhaps whitespace, copy the whole previous value
+    if ALL_DITTO.fullmatch(literal):
+        return previous_value
+    # if no ditto(s), do not overwrite anything
+    if not DITTO.find(literal):
+        return literal
+    # special handling for EHC
+    if workflow_id == '22044':
+        return resolve_ehc_ditto(previous_value, literal)
+    # special handling for date of enlistment
+    if workflow_id == '22016':
+        return resolve_date_ditto(previous_value, literal)
+    # general handling
+    return resolve_general_ditto(previous_value, literal)
+
+
+def resolve_general_ditto(previous_value: str, literal: str) -> str:
+    previous_tokens = previous_value.split()
+    current_tokens = literal.split()
+    accumulator = []
+    for i, current_token in enumerate(current_tokens):
+        if DITTO.match(current_token):
+            accumulator.append(previous_tokens[i])
+        else:
+            accumulator.append(current_token)
+    return ' '.join(accumulator)
+
+
+def resolve_date_ditto(previous_value: str, literal: str) -> str:
+    # TODO
+    return resolve_general_ditto(previous_value, literal)
+
+
+def resolve_ehc_ditto(previous_value: str, literal: str) -> str:
+    # TODO
+    return resolve_general_ditto(previous_value, literal)
 
 
 # 21955 Names
