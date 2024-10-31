@@ -1,7 +1,9 @@
 import re
+from collections import deque
 
-DITTO = re.compile(r'(")|([Dd]o(\.)?)|([Dd]itto(\.)?)')
-ALL_DITTO = re.compile(r'\s*(((")|([Dd]o(\.)?)|([Dd]itto))\s*)+')
+DITTO = re.compile(r'"|(do(\W)?)|(ditto(\W)?)', re.IGNORECASE)
+ALL_DITTO = re.compile(r'\s*(("|(do(\W)?)|(ditto(\W)?))\s*)+', re.IGNORECASE)
+PREFIX = re.compile(r'light|dark|lt(\W)?|dk(\W)?', re.IGNORECASE)
 
 
 def count_dittos(s: str) -> int:
@@ -37,7 +39,7 @@ def resolve_cell(previous_value: str, literal: str, workflow_id: str) -> str:
     if ALL_DITTO.fullmatch(literal):
         return previous_value
     # if no ditto(s), do not overwrite anything
-    if not DITTO.find(literal):
+    if not DITTO.search(literal):
         return literal
     # special handling for EHC
     if workflow_id == '22044':
@@ -64,17 +66,36 @@ def resolve_general_ditto(previous_value: str, literal: str) -> str:
 
 
 def resolve_date_ditto(previous_value: str, literal: str) -> str:
-    # TODO
+    # TODO or maybe not needed?
     return resolve_general_ditto(previous_value, literal)
 
 
 def resolve_ehc_ditto(previous_value: str, literal: str) -> str:
-    previous_tokens = previous_value.split()
-    current_tokens = literal.split()
-    if len(previous_tokens) <= len(current_tokens):
-        return resolve_general_ditto(previous_value, literal)
-    # TODO
+    previous_tokens = tokenize_ehc(previous_value)
+    current_tokens = tokenize_ehc(literal)
+    accumulator = []
+    for i, current_token in enumerate(current_tokens):
+        if DITTO.match(current_token):
+            accumulator.append(previous_tokens[i])
+        else:
+            accumulator.append(current_token)
+    if len(previous_tokens) > len(current_tokens):
+        accumulator.extend(previous_tokens[len(current_tokens):])
     return resolve_general_ditto(previous_value, literal)
+
+
+def tokenize_ehc(ehc: str):
+    tokens = deque(ehc.split())
+    result = []
+    while tokens:
+        token = tokens.popleft()
+        if PREFIX.fullmatch(token):
+            result.append(token + ' ' + tokens.popleft())
+        else:
+            result.append(token)
+    return result
+
+
 
 
 # 21955 Names
