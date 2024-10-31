@@ -4,7 +4,7 @@ from datetime import date
 
 from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
 from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster
-from ._ditto import resolve_dittos
+from ._ditto import resolve_row
 
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
 
@@ -30,7 +30,7 @@ def process_file(metadata0: Metadata, filename: str):
                   nara_sheet_no=sheet_number, nara_volume_no=volume,
                   filename=filename)
     sheet.save()
-    previous_row = None
+    previous_values = None
     with open(filename) as f:
         reader = csv.reader(f)
         for i, row in enumerate(reader):
@@ -40,9 +40,9 @@ def process_file(metadata0: Metadata, filename: str):
             elif i == 1:
                 process_row(sheet, metadata0, column_map, row, None)
             else:
-                updated_values = resolve_dittos(previous_row, row, column_map)
+                updated_values = resolve_row(previous_values, row, column_map)
                 process_row(sheet, metadata0, column_map, updated_values)
-            previous_row = row
+            previous_values = updated_values
     sheet.save()
     return
 

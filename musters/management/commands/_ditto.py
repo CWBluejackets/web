@@ -3,10 +3,15 @@ import re
 DITTO = re.compile(r'(")|([Dd]o(\.)?)|([Dd]itto)')
 
 
-def resolve_dittos(previous_row, current_row, column_map) -> dict:
+def count_dittos(s: str) -> int:
+    # https://stackoverflow.com/questions/1374457/find-out-how-many-times-a-regex-matches-in-a-string-in-python
+    return sum(1 for m in DITTO.finditer(s))
+
+
+def resolve_row(previous_values: dict, current_row, column_map: dict) -> dict:
     """
     Resolve ditto marks
-    :param previous_row:
+    :param previous_values:
     :param current_row:
     :param column_map: workflow_id -> CSV column_number
     :return: workflow_id -> resolved string
@@ -17,9 +22,24 @@ def resolve_dittos(previous_row, current_row, column_map) -> dict:
         if current_row[status_column] == 'blank':
             results[workflow_id] = ''
         else:
-            pass
-            # TODO
-    return {}
+            try:
+                previous_value = previous_values[workflow_id]
+                results[workflow_id] = resolve_cell(previous_value, current_row[column_number], workflow_id)
+            except KeyError:
+                # Can't change anything if there wasn't a previous value
+                results[workflow_id] = current_row[column_number]
+    return results
+
+
+def resolve_cell(previous_value: str, literal: str, workflow_id: str) -> str:
+    nbr = count_dittos(literal)
+    if nbr:
+        result = ''
+        # TODO
+    else:
+        result = literal
+    return result
+
 
 # 21955 Names
 # 21969 Ratings
