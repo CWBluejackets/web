@@ -58,6 +58,8 @@ def resolve_general_ditto(previous_value: str, literal: str) -> str:
             accumulator.append(previous_tokens[i])
         else:
             accumulator.append(current_token)
+    if len(previous_tokens) > len(current_tokens):
+        accumulator.append(previous_tokens[len(current_tokens):])
     return ' '.join(accumulator)
 
 
@@ -67,6 +69,10 @@ def resolve_date_ditto(previous_value: str, literal: str) -> str:
 
 
 def resolve_ehc_ditto(previous_value: str, literal: str) -> str:
+    previous_tokens = previous_value.split()
+    current_tokens = literal.split()
+    if len(previous_tokens) <= len(current_tokens):
+        return resolve_general_ditto(previous_value, literal)
     # TODO
     return resolve_general_ditto(previous_value, literal)
 
