@@ -27,6 +27,7 @@
 - confidence = float
 - corrected_string = character field, nullable
 - value = character field
+- contains_ditto = boolean, default False
 
 ## DerivedCell
 - auto PK
