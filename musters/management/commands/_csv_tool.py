@@ -99,18 +99,6 @@ def convert_date(date_string: str) -> date:
     return date(year, month, day)
 
 
-# 21955 Names
-# 21969 Ratings
-# 21986 Where Born
-# 21987 Occupation
-# 22014 Age
-# 22015 Where Enlisted
-# 22016 Date of Enlistment
-# 22031 Ship's Number
-# 22038 Term of Enlistment
-# 22044 Eyes, Hair & Complexion
-# 22045 Height
-
 def process_row(sheet, metadata0, column_map, row, updated_values):
     """
     Process one row of the sheet and populate the database.
