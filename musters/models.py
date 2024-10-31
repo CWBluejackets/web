@@ -43,6 +43,7 @@ class MusterCell(models.Model):
     confidence = models.FloatField()
     corrected_string = models.CharField(max_length=STRING_LENGTH, blank=True, null=True)
     value = models.CharField(max_length=STRING_LENGTH)
+    contains_ditto = models.BooleanField(default=False)
 
 
 class DerivedCell(models.Model):

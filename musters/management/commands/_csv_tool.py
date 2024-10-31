@@ -4,6 +4,7 @@ from datetime import date
 
 from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
 from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster
+from ._ditto import resolve_dittos
 
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
 
@@ -29,14 +30,19 @@ def process_file(metadata0: Metadata, filename: str):
                   nara_sheet_no=sheet_number, nara_volume_no=volume,
                   filename=filename)
     sheet.save()
+    previous_row = None
     with open(filename) as f:
         reader = csv.reader(f)
         for i, row in enumerate(reader):
             if i == 0:
                 columns = row
                 column_map = make_column_map(columns)
+            elif i == 1:
+                process_row(sheet, metadata0, column_map, row, None)
             else:
-                process_row(sheet, metadata0, column_map, row)
+                updated_values = resolve_dittos(previous_row, row, column_map)
+                process_row(sheet, metadata0, column_map, updated_values)
+            previous_row = row
     sheet.save()
     return
 
@@ -105,9 +111,10 @@ def convert_date(date_string: str) -> date:
 # 22044 Eyes, Hair & Complexion
 # 22045 Height
 
-def process_row(sheet, metadata0, column_map, row):
+def process_row(sheet, metadata0, column_map, row, updated_values):
     """
     Process one row of the sheet and populate the database.
+    :param updated_values: values that may have been modified by ditto resolution
     :param sheet: Sheet object
     :param metadata0: derived from muster log and inventory
     :param column_map: index of columns and workflows
@@ -118,45 +125,54 @@ def process_row(sheet, metadata0, column_map, row):
     muster_line = MusterLine(sheet=sheet, row_no=row_no)
     muster_line.save()
     if '21955' in column_map:
-        muster_line.name = create_cell(muster_line, row, column_map['21955'])
+        muster_line.name = create_cell(muster_line, row, column_map, updated_values, '21955')
     if '21969' in column_map:
-        muster_line.rating = create_cell(muster_line, row, column_map['21969'])
+        muster_line.rating = create_cell(muster_line, row, column_map, updated_values, '21969')
     if '21986' in column_map:
-        muster_line.where_born = create_cell(muster_line, row, column_map['21986'])
+        muster_line.where_born = create_cell(muster_line, row, column_map, updated_values, '21986')
     if '21987' in column_map:
-        muster_line.occupation = create_cell(muster_line, row, column_map['21987'])
+        muster_line.occupation = create_cell(muster_line, row, column_map, updated_values, '21987')
     if '22014' in column_map:
-        muster_line.age = create_cell(muster_line, row, column_map['22014'])
+        muster_line.age = create_cell(muster_line, row, column_map, updated_values, '22014')
     if '22015' in column_map:
-        muster_line.where_enlisted = create_cell(muster_line, row, column_map['22015'])
+        muster_line.where_enlisted = create_cell(muster_line, row, column_map, updated_values, '22015')
     if '22016' in column_map:
-        muster_line.date_of_enlistment = create_cell(muster_line, row, column_map['22016'])
+        muster_line.date_of_enlistment = create_cell(muster_line, row, column_map, updated_values, '22016')
     if '22031' in column_map:
-        muster_line.ship_no = create_cell(muster_line, row, column_map['22031'])
+        muster_line.ship_no = create_cell(muster_line, row, column_map, updated_values, '22031')
     if '22038' in column_map:
-        muster_line.term_of_enlistment = create_cell(muster_line, row, column_map['22038'])
+        muster_line.term_of_enlistment = create_cell(muster_line, row, column_map, updated_values, '22038')
     if '22044' in column_map:
-        muster_line.eyes_hair_complexion = create_cell(muster_line, row, column_map['22044'])
+        muster_line.eyes_hair_complexion = create_cell(muster_line, row, column_map, updated_values, '22044')
     if '22045' in column_map:
-        muster_line.height = create_cell(muster_line, row, column_map['22045'])
+        muster_line.height = create_cell(muster_line, row, column_map, updated_values, '22045')
     muster_line.save()
     return muster_line
 
 
-def create_cell(muster_line, row, start_column):
+def create_cell(muster_line, row, column_map, updated_values, workflow_id):
     """
     Add MusterCell object to the database.
+    :param workflow_id:
+    :param updated_values: values that may have been modified by ditto resolution
+    :param column_map: index of workflow IDs to CSV column numbers
     :param muster_line: MusterLine object
     :param row: CSV row as list of str
-    :param start_column: number of a column with a workflow number in the heading and HTR output in the cell
     :return: MusterCell object after saving
     """
+    start_column = column_map[workflow_id]
     if row[start_column + 1] == 'blank':
         machine_string = ''
     else:
         machine_string = row[start_column]
     confidence = row[start_column + 2]
-    value = machine_string
-    cell = MusterCell(machine_string=machine_string, confidence=confidence, value=value)
+    if updated_values:
+        value = updated_values[workflow_id]
+        contains_ditto = (value != machine_string)
+    else:
+        value = machine_string
+        contains_ditto = False
+    cell = MusterCell(machine_string=machine_string, confidence=confidence,
+                      value=value, contains_ditto=contains_ditto)
     cell.save()
     return cell
