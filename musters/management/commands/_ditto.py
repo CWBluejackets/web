@@ -1,5 +1,6 @@
 import re
 from collections import deque
+from itertools import zip_longest
 
 DITTO = re.compile(r'"|(do(\W)?)|(ditto(\W)?)', re.IGNORECASE)
 ALL_DITTO = re.compile(r'\s*(("|(do(\W)?)|(ditto(\W)?))\s*)+', re.IGNORECASE)
@@ -55,11 +56,13 @@ def resolve_general_ditto(previous_value: str, literal: str) -> str:
     previous_tokens = previous_value.split()
     current_tokens = literal.split()
     accumulator = []
-    for i, current_token in enumerate(current_tokens):
+    for previous_token, current_token in zip_longest(previous_tokens, current_tokens, fillvalue=''):
         if DITTO.match(current_token):
-            accumulator.append(previous_tokens[i])
-        else:
+            accumulator.append(previous_token)
+        elif current_token:
             accumulator.append(current_token)
+        else:
+            accumulator.append(previous_token)
     if len(previous_tokens) > len(current_tokens):
         accumulator.extend(previous_tokens[len(current_tokens):])
     return ' '.join(accumulator)
