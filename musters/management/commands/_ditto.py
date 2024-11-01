@@ -92,7 +92,7 @@ def tokenize_ehc(ehc: str):
     result = []
     while tokens:
         token = tokens.popleft()
-        if PREFIX.fullmatch(token):
+        if tokens and PREFIX.fullmatch(token):
             result.append(token + ' ' + tokens.popleft())
         else:
             result.append(token)
