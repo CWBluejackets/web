@@ -40,14 +40,16 @@ https://www.techiediaries.com/resetting-django-migrations/
 
 Remove existing migrations files:
 ```
+find . -path "*/migrations/*.py" -not -name "__init__.py"
 find . -path "*/migrations/*.py" -not -name "__init__.py" -delete
+find . -path "*/migrations/*.pyc"
 find . -path "*/migrations/*.pyc"  -delete
 ```
 Drop the relevant database.
 ```
 psql DBNAME USERNAME
-DROP DATABASE dbname;
-CREATE DATABASE dbname;
+DROP DATABASE cwb;
+CREATE DATABASE cwb;
 ```
 
 Migrate again:
