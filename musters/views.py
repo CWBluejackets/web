@@ -68,18 +68,21 @@ def index(request):
         page_size = get_page_size(request)
         # https://docs.djangoproject.com/en/5.1/topics/pagination/
         page_nbr = request.GET.get("page")
-        paginator = Paginator(results, page_size)  # Show 25 contacts per page.
+        paginator = Paginator(results, page_size)
         page_number = request.GET.get("page")
         page_obj = paginator.get_page(page_number)
         print(f'Page size {page_size}, number {page_nbr}')
+        nbr_pages = paginator.num_pages
     else:
         nbr_results = 0
         page_obj = None
         searching = False
+        nbr_pages = 0
 
     return render(request, template_name="musters/index.html",
                   context={"form": form,
                            "searching": searching,
+                           "nbr_pages": nbr_pages,
                            "nbr_results": nbr_results,
                            "page_obj": page_obj})
 
