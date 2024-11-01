@@ -84,6 +84,11 @@ def resolve_ehc_ditto(previous_value: str, literal: str) -> str:
 
 
 def tokenize_ehc(ehc: str):
+    """
+    Merge lt/light/dk/dark with following words
+    :param ehc:
+    :return: list of tokens
+    """
     tokens = deque(ehc.split())
     result = []
     while tokens:
@@ -94,17 +99,4 @@ def tokenize_ehc(ehc: str):
             result.append(token)
     return result
 
-
-
-
-# 21955 Names
-# 21969 Ratings
-# 21986 Where Born
-# 21987 Occupation
-# 22014 Age
-# 22015 Where Enlisted
-# 22016 Date of Enlistment
-# 22031 Ship's Number
-# 22038 Term of Enlistment
-# 22044 Eyes, Hair & Complexion
-# 22045 Height
+s
