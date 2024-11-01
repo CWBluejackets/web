@@ -38,11 +38,13 @@ def process_file(metadata0: Metadata, filename: str):
                 columns = row
                 column_map = make_column_map(columns)
             elif i == 1:
-                process_row(sheet, metadata0, column_map, row, None)
+                updated_values = {}
+                process_row(sheet, metadata0, column_map, row, updated_values)
+                previous_values = updated_values
             else:
                 updated_values = resolve_row(previous_values, row, column_map)
-                process_row(sheet, metadata0, column_map, updated_values)
-            previous_values = updated_values
+                process_row(sheet, metadata0, column_map, row, updated_values)
+                previous_values = updated_values
     sheet.save()
     return
 
