@@ -55,6 +55,10 @@ def resolve_cell(previous_value: str, literal: str, workflow_id: str) -> str:
 def resolve_general_ditto(previous_value: str, literal: str) -> str:
     previous_tokens = previous_value.split()
     current_tokens = literal.split()
+    return resolve_tokens(previous_tokens, current_tokens)
+
+
+def resolve_tokens(previous_tokens, current_tokens) -> str:
     accumulator = []
     for previous_token, current_token in zip_longest(previous_tokens, current_tokens, fillvalue=''):
         if DITTO.match(current_token):
@@ -76,15 +80,7 @@ def resolve_date_ditto(previous_value: str, literal: str) -> str:
 def resolve_ehc_ditto(previous_value: str, literal: str) -> str:
     previous_tokens = tokenize_ehc(previous_value)
     current_tokens = tokenize_ehc(literal)
-    accumulator = []
-    for i, current_token in enumerate(current_tokens):
-        if DITTO.match(current_token):
-            accumulator.append(previous_tokens[i])
-        else:
-            accumulator.append(current_token)
-    if len(previous_tokens) > len(current_tokens):
-        accumulator.extend(previous_tokens[len(current_tokens):])
-    return resolve_general_ditto(previous_value, literal)
+    return resolve_tokens(previous_tokens, current_tokens)
 
 
 def tokenize_ehc(ehc: str):
