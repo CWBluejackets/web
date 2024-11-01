@@ -37,3 +37,8 @@
 - 22038 Term of Enlistment
 - 22044 Eyes, Hair & Complexion
 - 22045 Height
+
+## postgresql
+
+- List databases:
+  `sudo -u postgres psql --list`
