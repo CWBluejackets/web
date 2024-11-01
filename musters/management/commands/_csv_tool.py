@@ -149,6 +149,7 @@ def create_cell(muster_line, row, column_map, updated_values, workflow_id):
     :return: MusterCell object after saving
     """
     start_column = column_map[workflow_id]
+    contains_ditto = False
     if row[start_column + 1] == 'blank':
         machine_string = ''
     else:
@@ -159,7 +160,6 @@ def create_cell(muster_line, row, column_map, updated_values, workflow_id):
         contains_ditto = (value != machine_string)
     else:
         value = machine_string
-        contains_ditto = False
     cell = MusterCell(machine_string=machine_string, confidence=confidence,
                       value=value, contains_ditto=contains_ditto)
     cell.save()
