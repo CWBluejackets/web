@@ -97,7 +97,7 @@ def make_debug_header(column_map):
 
 
 def make_debug_row(row_data):
-    result = row_data['row_no']
+    result = [row_data['row_no']]
     for workflow_id in sorted(row_data['content'].keys()):
         data = row_data['content'][workflow_id]
         result.extend([data['htr'], data['resolved'], data['status'], data['conf'], data['blank']])

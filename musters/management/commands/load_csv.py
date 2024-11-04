@@ -59,6 +59,7 @@ class Command(BaseCommand):
             credentials = json.load(f)
 
         metadata = Metadata(options['muster_log'], options['muster_inventory'])
+        os.makedirs(options['debug_dir'], exist_ok=True)
 
         for input_file in options['input_files']:
             process_file(metadata, input_file, options['debug_dir'])
