@@ -61,5 +61,5 @@ class Command(BaseCommand):
         metadata = Metadata(options['muster_log'], options['muster_inventory'])
 
         for input_file in options['input_files']:
-            process_file(metadata, input_file, options.debug_dir)
+            process_file(metadata, input_file, options['debug_dir'])
 

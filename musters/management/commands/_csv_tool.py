@@ -61,7 +61,7 @@ def process_file(metadata: Metadata, filename: str, debug_dir: str):
 
 def convert_row_to_record(row: list, column_map: dict) -> dict:
     result = {'row_no': row[0],
-              'data': {}}
+              'content': {}}
     for workflow_id, column_no in column_map.items():
         result['content'][workflow_id] = {'htr': row[column_no],
                                           'resolved': row[column_no],
