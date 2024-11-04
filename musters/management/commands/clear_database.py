@@ -21,8 +21,6 @@ class Command(BaseCommand):
     help = 'Clear the database'
 
     def add_arguments(self, parser):
-        # Positional arguments
-        parser.add_argument("input_files", nargs="+", type=str)
 
         # Named (optional) arguments
         parser.add_argument('-c', dest='credentials_file',
