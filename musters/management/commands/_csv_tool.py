@@ -101,6 +101,13 @@ def convert_date(date_string: str) -> date:
     return date(year, month, day)
 
 
+# TODO
+# Process row by passing a map of previous values, column map, and row contents to one
+# function that returns a map of current (resolved) values, a map of literal values,
+# a map of confidence scores, and an expanded row with resolved values (5 columns per workflow)
+# so we can output a debugging CSV showing the literal and resolved values.
+
+
 def process_row(sheet, metadata0, column_map, row, updated_values):
     """
     Process one row of the sheet and populate the database.
