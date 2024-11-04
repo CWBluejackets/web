@@ -55,8 +55,6 @@ class Command(BaseCommand):
                             help='debug CSV output directory')
 
     def handle(self, *args, **options):
-        # if options["delete"]:
-        #    poll.delete()
         with open(options['credentials_file']) as f:
             credentials = json.load(f)
 
@@ -64,15 +62,4 @@ class Command(BaseCommand):
 
         for input_file in options['input_files']:
             process_file(metadata, input_file, options.debug_dir)
-
-
-# tables:
-# public | musters_ancestryrecord     | table | cwb
-# public | musters_derivedcell        | table | cwb
-# public | musters_muster             | table | cwb
-# public | musters_mustercell         | table | cwb
-# public | musters_musterline         | table | cwb
-# public | musters_sheet              | table | cwb
-# public | musters_vessel             | table | cwb
-
 
