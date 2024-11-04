@@ -1,4 +1,5 @@
 import json
+import os
 import re
 
 from django.core.management.base import BaseCommand
@@ -47,6 +48,12 @@ class Command(BaseCommand):
                             metavar='MUSTER_INVENTORY.csv',
                             help='muster log file')
 
+        parser.add_argument('-d', dest='debug_dir',
+                            type=str,
+                            default=None,
+                            metavar='DIR',
+                            help='debug CSV output directory')
+
     def handle(self, *args, **options):
         # if options["delete"]:
         #    poll.delete()
@@ -56,7 +63,7 @@ class Command(BaseCommand):
         metadata = Metadata(options['muster_log'], options['muster_inventory'])
 
         for input_file in options['input_files']:
-            process_file(metadata, input_file)
+            process_file(metadata, input_file, options.debug_dir)
 
 
 # tables:

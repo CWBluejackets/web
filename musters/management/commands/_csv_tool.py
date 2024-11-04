@@ -1,6 +1,8 @@
 import csv
+import os
 import re
 from datetime import date
+from typing import Tuple
 
 from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
 from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster
@@ -9,7 +11,7 @@ from ._ditto import resolve_row
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
 
 
-def process_file(metadata0: Metadata, filename: str):
+def process_file(metadata0: Metadata, filename: str, debug_dir: str):
     """
     Create a sheet and add it and its lines to the database.
     :param metadata0: object derived from muster log and inventory
@@ -31,6 +33,7 @@ def process_file(metadata0: Metadata, filename: str):
                   filename=filename)
     sheet.save()
     previous_values = None
+    debug_filename = make_debug_filename(debug_dir, filename)
     with open(filename) as f:
         reader = csv.reader(f)
         for i, row in enumerate(reader):
@@ -38,15 +41,23 @@ def process_file(metadata0: Metadata, filename: str):
                 columns = row
                 column_map = make_column_map(columns)
             elif i == 1:
-                updated_values = {}
-                process_row(sheet, metadata0, column_map, row, updated_values)
+                process_row(sheet, metadata0, column_map, row, previous_values)
                 previous_values = updated_values
             else:
-                updated_values = resolve_row(previous_values, row, column_map)
-                process_row(sheet, metadata0, column_map, row, updated_values)
+                process_row(sheet, metadata0, column_map, row, previous_values)
                 previous_values = updated_values
     sheet.save()
     return
+
+
+def make_debug_filename(debug_dir: str, input_path: str):
+    if debug_dir:
+        base, suffix = os.path.splitext(os.path.basename(input_path))
+        filename = f'{base}_debug{suffix}'
+        debug_path = os.path.join(debug_dir, filename)
+    else:
+        debug_path = None
+    return debug_path
 
 
 def make_column_map(columns):
@@ -108,7 +119,7 @@ def convert_date(date_string: str) -> date:
 # so we can output a debugging CSV showing the literal and resolved values.
 
 
-def process_row(sheet, metadata0, column_map, row, updated_values):
+def process_row(sheet, metadata0, column_map, row, previous_values: dict) -> Tuple[MusterLine, dict]:
     """
     Process one row of the sheet and populate the database.
     :param updated_values: values that may have been modified by ditto resolution
@@ -144,7 +155,7 @@ def process_row(sheet, metadata0, column_map, row, updated_values):
     if '22045' in column_map:
         muster_line.height = create_cell(muster_line, row, column_map, updated_values, '22045')
     muster_line.save()
-    return muster_line
+    return muster_line, resolved_values
 
 
 def create_cell(muster_line, row, column_map, updated_values, workflow_id):
