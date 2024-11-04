@@ -53,7 +53,7 @@ def make_column_map(columns):
     """
     Index the workflows in the CSV header row.
     :param columns: CSV header row
-    :return: column position numbers to workflows
+    :return: workflow ID to column number
     """
     return {column: columns.index(column) for column in columns[1::4]}
 
