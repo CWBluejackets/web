@@ -12,27 +12,22 @@ def count_dittos(s: str) -> int:
     return sum(1 for m in DITTO.finditer(s))
 
 
-def resolve_row(previous_values: dict, current_row, column_map: dict) -> dict:
+def resolve_row(previous_row_data: dict, current_row_data: dict) -> None:
     """
     Resolve ditto marks
-    :param previous_values:
-    :param current_row:
-    :param column_map: workflow_id -> CSV column_number
-    :return: workflow_id -> resolved string
+    :param previous_row_data:
+    :param current_row_data: modified to add 'resolved' to each cell
     """
-    results = dict()
-    for workflow_id, column_number in column_map.items():
-        status_column = column_number + 1
-        if current_row[status_column] == 'blank':
-            results[workflow_id] = ''
-        else:
-            try:
-                previous_value = previous_values[workflow_id]
-                results[workflow_id] = resolve_cell(previous_value, current_row[column_number], workflow_id)
-            except KeyError:
-                # Can't change anything if there wasn't a previous value
-                results[workflow_id] = current_row[column_number]
-    return results
+    for workflow_id in current_row_data['content'].keys():
+        cell_data = current_row_data['content'][workflow_id]
+        if cell_data['status']  == 'blank':
+            resolved = ''
+        elif previous_row_data:
+            previous_value = previous_row_data['content'][workflow_id]['resolved']
+            resolved = resolve_cell(previous_value, cell_data['htr'], workflow_id)
+        # else leave resolved value as it was, copied from htr
+        cell_data['resolved'] = resolved
+    return
 
 
 def resolve_cell(previous_value: str, literal: str, workflow_id: str) -> str:
@@ -45,7 +40,7 @@ def resolve_cell(previous_value: str, literal: str, workflow_id: str) -> str:
     # special handling for EHC
     if workflow_id == '22044':
         return resolve_ehc_ditto(previous_value, literal)
-    # special handling for date of enlistment
+    # special handling for date of enlistment MAYBE
     if workflow_id == '22016':
         return resolve_date_ditto(previous_value, literal)
     # general handling
