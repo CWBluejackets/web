@@ -45,7 +45,7 @@ def process_file(metadata: Metadata, filename: str, debug_dir: str):
             else:
                 row_data = convert_row_to_record(row, column_map)
                 resolve_row(previous_row_data, row_data)
-                process_row(sheet, column_map, row_data, previous_row_data)
+                process_row(sheet, column_map, row_data)
                 if debug_filename:
                     debug_rows.append(make_debug_row(row_data))
                 previous_row_data = row_data
@@ -198,7 +198,7 @@ def create_cell(muster_line, row_data, workflow_id):
     :param row_data: resolved data
     :return: MusterCell object after saving
     """
-    confidence = row_data['content'][workflow_id]['confidence']
+    confidence = row_data['content'][workflow_id]['conf']
     machine_string = row_data['content'][workflow_id]['htr']
     resolved = row_data['content'][workflow_id]['resolved']
     contains_ditto = (machine_string != resolved)

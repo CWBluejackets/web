@@ -21,12 +21,11 @@ def resolve_row(previous_row_data: dict, current_row_data: dict) -> None:
     for workflow_id in current_row_data['content'].keys():
         cell_data = current_row_data['content'][workflow_id]
         if cell_data['status']  == 'blank':
-            resolved = ''
+            cell_data['resolved'] = ''
         elif previous_row_data:
             previous_value = previous_row_data['content'][workflow_id]['resolved']
-            resolved = resolve_cell(previous_value, cell_data['htr'], workflow_id)
+            cell_data['resolved'] = resolve_cell(previous_value, cell_data['htr'], workflow_id)
         # else leave resolved value as it was, copied from htr
-        cell_data['resolved'] = resolved
     return
 
 
