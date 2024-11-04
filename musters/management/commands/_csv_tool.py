@@ -92,7 +92,8 @@ def make_column_map(columns):
 def make_debug_header(column_map):
     result = ['row']
     for workflow_id in sorted(column_map.keys()):
-        result.extend([workflow_id, 'htr', 'resolved', 'status', 'conf', 'blank'])
+        headings = [f'{workflow_id} {name}' for name in ['htr', 'resolved', 'status', 'conf', 'blank']]
+        result.extend(headings)
     return result
 
 
