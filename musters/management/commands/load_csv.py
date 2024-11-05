@@ -1,4 +1,5 @@
 import json
+import os
 import re
 
 from django.core.management.base import BaseCommand
@@ -47,25 +48,19 @@ class Command(BaseCommand):
                             metavar='MUSTER_INVENTORY.csv',
                             help='muster log file')
 
+        parser.add_argument('-d', dest='debug_dir',
+                            type=str,
+                            default=None,
+                            metavar='DIR',
+                            help='debug CSV output directory')
+
     def handle(self, *args, **options):
-        # if options["delete"]:
-        #    poll.delete()
         with open(options['credentials_file']) as f:
             credentials = json.load(f)
 
         metadata = Metadata(options['muster_log'], options['muster_inventory'])
+        os.makedirs(options['debug_dir'], exist_ok=True)
 
         for input_file in options['input_files']:
-            process_file(metadata, input_file)
-
-
-# tables:
-# public | musters_ancestryrecord     | table | cwb
-# public | musters_derivedcell        | table | cwb
-# public | musters_muster             | table | cwb
-# public | musters_mustercell         | table | cwb
-# public | musters_musterline         | table | cwb
-# public | musters_sheet              | table | cwb
-# public | musters_vessel             | table | cwb
-
+            process_file(metadata, input_file, options['debug_dir'])
 

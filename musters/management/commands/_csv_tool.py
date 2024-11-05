@@ -1,6 +1,8 @@
 import csv
+import os
 import re
 from datetime import date
+from typing import Tuple
 
 from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
 from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster
@@ -9,15 +11,15 @@ from ._ditto import resolve_row
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
 
 
-def process_file(metadata0: Metadata, filename: str):
+def process_file(metadata: Metadata, filename: str, debug_dir: str):
     """
     Create a sheet and add it and its lines to the database.
-    :param metadata0: object derived from muster log and inventory
+    :param metadata: object derived from muster log and inventory
     :param filename: CSV file name
     :return:
     """
     index_key = make_index_key_from_pathname(filename)
-    file_metadata = metadata0.get_metadata(index_key)
+    file_metadata = metadata.get_metadata(index_key)
     vessel_name = file_metadata['vessel_ui']
     volume = file_metadata['volume']
     sheet_number = file_metadata['sheet']
@@ -30,23 +32,53 @@ def process_file(metadata0: Metadata, filename: str):
                   nara_sheet_no=sheet_number, nara_volume_no=volume,
                   filename=filename)
     sheet.save()
-    previous_values = None
+    # previous_values = dict workflow id -> string
+    previous_row_data = None
+    debug_filename = make_debug_filename(debug_dir, filename)
+    debug_rows = []
     with open(filename) as f:
         reader = csv.reader(f)
         for i, row in enumerate(reader):
             if i == 0:
                 columns = row
                 column_map = make_column_map(columns)
-            elif i == 1:
-                updated_values = {}
-                process_row(sheet, metadata0, column_map, row, updated_values)
-                previous_values = updated_values
             else:
-                updated_values = resolve_row(previous_values, row, column_map)
-                process_row(sheet, metadata0, column_map, row, updated_values)
-                previous_values = updated_values
+                row_data = convert_row_to_record(row, column_map)
+                resolve_row(previous_row_data, row_data)
+                process_row(sheet, column_map, row_data)
+                if debug_filename:
+                    debug_rows.append(make_debug_row(row_data))
+                previous_row_data = row_data
     sheet.save()
+    if debug_filename:
+        with open(debug_filename, 'w') as f:
+            writer = csv.writer(f)
+            writer.writerow(make_debug_header(column_map))
+            for row in debug_rows:
+                writer.writerow(row)
     return
+
+
+def convert_row_to_record(row: list, column_map: dict) -> dict:
+    result = {'row_no': row[0],
+              'content': {}}
+    for workflow_id, column_no in column_map.items():
+        result['content'][workflow_id] = {'htr': row[column_no],
+                                          'resolved': row[column_no],
+                                          'status': row[column_no + 1],
+                                          'conf': row[column_no + 2],
+                                          'blank': row[column_no + 3]}
+    return result
+
+
+def make_debug_filename(debug_dir: str, input_path: str):
+    if debug_dir:
+        base, suffix = os.path.splitext(os.path.basename(input_path))
+        filename = f'{base}_debug{suffix}'
+        debug_path = os.path.join(debug_dir, filename)
+    else:
+        debug_path = None
+    return debug_path
 
 
 def make_column_map(columns):
@@ -56,6 +88,22 @@ def make_column_map(columns):
     :return: workflow ID to column number
     """
     return {column: columns.index(column) for column in columns[1::4]}
+
+
+def make_debug_header(column_map):
+    result = ['row']
+    for workflow_id in sorted(column_map.keys()):
+        headings = [f'{workflow_id} {name}' for name in ['htr', 'resolved', 'status', 'conf', 'blank']]
+        result.extend(headings)
+    return result
+
+
+def make_debug_row(row_data):
+    result = [row_data['row_no']]
+    for workflow_id in sorted(row_data['content'].keys()):
+        data = row_data['content'][workflow_id]
+        result.extend([data['htr'], data['resolved'], data['status'], data['conf'], data['blank']])
+    return result
 
 
 def get_or_create_vessel(vessel_name: str):
@@ -108,68 +156,55 @@ def convert_date(date_string: str) -> date:
 # so we can output a debugging CSV showing the literal and resolved values.
 
 
-def process_row(sheet, metadata0, column_map, row, updated_values):
+def process_row(sheet, column_map, row_data: dict) -> None:
     """
     Process one row of the sheet and populate the database.
-    :param updated_values: values that may have been modified by ditto resolution
     :param sheet: Sheet object
-    :param metadata0: derived from muster log and inventory
     :param column_map: index of columns and workflows
-    :param row: CSV row as list of str
-    :return: MusterLine object after saving
+    :param row_data
     """
-    row_no = row[0]
+    row_no = row_data['row_no']
     muster_line = MusterLine(sheet=sheet, row_no=row_no)
     muster_line.save()
     if '21955' in column_map:
-        muster_line.name = create_cell(muster_line, row, column_map, updated_values, '21955')
+        muster_line.name = create_cell(muster_line, row_data, '21955')
     if '21969' in column_map:
-        muster_line.rating = create_cell(muster_line, row, column_map, updated_values, '21969')
+        muster_line.rating = create_cell(muster_line, row_data, '21969')
     if '21986' in column_map:
-        muster_line.where_born = create_cell(muster_line, row, column_map, updated_values, '21986')
+        muster_line.where_born = create_cell(muster_line, row_data, '21986')
     if '21987' in column_map:
-        muster_line.occupation = create_cell(muster_line, row, column_map, updated_values, '21987')
+        muster_line.occupation = create_cell(muster_line, row_data, '21987')
     if '22014' in column_map:
-        muster_line.age = create_cell(muster_line, row, column_map, updated_values, '22014')
+        muster_line.age = create_cell(muster_line, row_data, '22014')
     if '22015' in column_map:
-        muster_line.where_enlisted = create_cell(muster_line, row, column_map, updated_values, '22015')
+        muster_line.where_enlisted = create_cell(muster_line, row_data, '22015')
     if '22016' in column_map:
-        muster_line.date_of_enlistment = create_cell(muster_line, row, column_map, updated_values, '22016')
+        muster_line.date_of_enlistment = create_cell(muster_line, row_data, '22016')
     if '22031' in column_map:
-        muster_line.ship_no = create_cell(muster_line, row, column_map, updated_values, '22031')
+        muster_line.ship_no = create_cell(muster_line, row_data, '22031')
     if '22038' in column_map:
-        muster_line.term_of_enlistment = create_cell(muster_line, row, column_map, updated_values, '22038')
+        muster_line.term_of_enlistment = create_cell(muster_line, row_data, '22038')
     if '22044' in column_map:
-        muster_line.eyes_hair_complexion = create_cell(muster_line, row, column_map, updated_values, '22044')
+        muster_line.eyes_hair_complexion = create_cell(muster_line, row_data, '22044')
     if '22045' in column_map:
-        muster_line.height = create_cell(muster_line, row, column_map, updated_values, '22045')
+        muster_line.height = create_cell(muster_line, row_data, '22045')
     muster_line.save()
-    return muster_line
+    return
 
 
-def create_cell(muster_line, row, column_map, updated_values, workflow_id):
+def create_cell(muster_line, row_data, workflow_id):
     """
     Add MusterCell object to the database.
     :param workflow_id:
-    :param updated_values: values that may have been modified by ditto resolution
-    :param column_map: index of workflow IDs to CSV column numbers
     :param muster_line: MusterLine object
-    :param row: CSV row as list of str
+    :param row_data: resolved data
     :return: MusterCell object after saving
     """
-    start_column = column_map[workflow_id]
-    contains_ditto = False
-    if row[start_column + 1] == 'blank':
-        machine_string = ''
-    else:
-        machine_string = row[start_column]
-    confidence = row[start_column + 2]
-    if updated_values:
-        value = updated_values[workflow_id]
-        contains_ditto = (value != machine_string)
-    else:
-        value = machine_string
+    confidence = row_data['content'][workflow_id]['conf']
+    machine_string = row_data['content'][workflow_id]['htr']
+    resolved = row_data['content'][workflow_id]['resolved']
+    contains_ditto = (machine_string != resolved)
     cell = MusterCell(machine_string=machine_string, confidence=confidence,
-                      value=value, contains_ditto=contains_ditto)
+                      value=resolved, contains_ditto=contains_ditto)
     cell.save()
     return cell
