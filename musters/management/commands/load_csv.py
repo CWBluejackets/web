@@ -18,7 +18,6 @@ from musters.management.commands._metadata_handling import Metadata
 #                           path/to/pipeline/output/120_estrella_0011.csv
 
 
-DB_NAME = 'cwb'
 FILENAME_RE = re.compile(r'(\d+)_(.+)_(\d+)\.csv')
 
 
@@ -30,12 +29,6 @@ class Command(BaseCommand):
         parser.add_argument("input_files", nargs="+", type=str)
 
         # Named (optional) arguments
-        parser.add_argument('-c', dest='credentials_file',
-                            type=str,
-                            required=True,
-                            metavar='CREDENTIALS.json',
-                            help='credentials file')
-
         parser.add_argument('-m', dest='muster_log',
                             type=str,
                             required=True,
@@ -55,9 +48,7 @@ class Command(BaseCommand):
                             help='debug CSV output directory')
 
     def handle(self, *args, **options):
-        with open(options['credentials_file']) as f:
-            credentials = json.load(f)
-
+        # credentials are loaded in settings.py
         metadata = Metadata(options['muster_log'], options['muster_inventory'])
         os.makedirs(options['debug_dir'], exist_ok=True)
 
