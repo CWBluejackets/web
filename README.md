@@ -8,6 +8,10 @@ python manage.py check
 python manage.py migrate
 ```
 
+## to put static files in the right place for nginx
+
+`python manage.py collectstatic`
+
 ## postgresql on server (done already)
 
 ```
