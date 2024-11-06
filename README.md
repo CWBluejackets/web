@@ -8,9 +8,12 @@ python manage.py check
 python manage.py migrate
 ```
 
-## to put static files in the right place for nginx
+## Put static files in the right place for nginx and give it access
 
-`python manage.py collectstatic`
+```
+python manage.py collectstatic
+chmod a+rx /home/sa_li1af
+```
 
 ## postgresql on server (done already)
 
