@@ -68,6 +68,8 @@ def convert_row_to_record(row: list, column_map: dict) -> dict:
                                           'status': row[column_no + 1],
                                           'conf': row[column_no + 2],
                                           'blank': row[column_no + 3]}
+    # Note: 'resolved' values are modified later
+    # if 'status'=='blank' OR by ditto resolution
     return result
 
 
