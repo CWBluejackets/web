@@ -14,25 +14,16 @@ from musters.models import Vessel, MusterCell, DerivedCell
 # python manage.py -c CREDENTIALS.json clear_database
 
 
-DB_NAME = 'cwb'
-
-
 class Command(BaseCommand):
     help = 'Clear the database'
 
     def add_arguments(self, parser):
-
         # Named (optional) arguments
-        parser.add_argument('-c', dest='credentials_file',
-                            type=str,
-                            required=True,
-                            metavar='CREDENTIALS.json',
-                            help='credentials file')
+        pass
 
     def handle(self, *args, **options):
-        with open(options['credentials_file']) as f:
-            credentials = json.load(f)
-        # delete all Vessel, MusterCell, DerivedCell
+        # Credentials are loaded in settings.py.
+        # To clear the database: delete all Vessel, MusterCell, DerivedCell;
         # everything else should get hit by on_delete=models.CASCADE
         print("This will clear the database completely.")
         answer = input("Are you sure? (y/N) ")
