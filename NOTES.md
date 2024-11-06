@@ -24,6 +24,10 @@
 - https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu
 - https://realpython.com/django-nginx-gunicorn/
 
+### SSL if applicable
+
+- https://nginx.org/en/docs/http/configuring_https_servers.html
+
 ## phase 1 workflow IDs
 
 - 21955 Names
