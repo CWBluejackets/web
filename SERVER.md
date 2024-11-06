@@ -1,9 +1,14 @@
 # Notes about files on the server not in this repository
 
+## TODO
+
+- upload some test data
+- fix the static content
+
+## Files created and modified on `cwb.sheffield.ac.uk`
+
 Main source of instructions: 
 https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu#step-3-creating-a-python-virtual-environment-for-your-project
-
-## Files on `cwb.sheffield.ac.uk`
 
 - python virtual environment:
     ```shell
@@ -23,7 +28,16 @@ https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postg
   sudo ln -s /etc/nginx/sites-available/cwb
   ```
 
-## TODO
+## Database credentials file:
 
-- upload some test data
-- fix the static content
+- Location: `/home/sa_li1af/.cwb_django.json`
+- Location set in `bluejackets-web/cwbweb/settings.py`
+- Contents:
+```json
+  {
+   "postgresql": {
+    "USER": "cwb",
+    "PASSWORD": "<PASSWORD>"
+   }
+  }
+```

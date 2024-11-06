@@ -22,17 +22,6 @@ CREATE USER cwb WITH ENCRYPTED PASSWORD '#####' ;
 
 - `python manage.py load_csv -c CREDENTIALS_FILE 150_kickapoo_0030.csv 150_kickapoo_0031.csv ...`
 
-### credentials file format
-```json
-{
- "postgresql": {
-  "USER": "cwb",
-  "PASSWORD": "<PASSWORD>"
- }
-}
-
-```
-
 ## Clearing database and migrations to start over
 
 https://simpleisbetterthancomplex.com/tutorial/2016/07/26/how-to-reset-migrations.html "Scenario 1"
