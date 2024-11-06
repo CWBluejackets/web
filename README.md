@@ -20,9 +20,17 @@ CREATE USER cwb WITH ENCRYPTED PASSWORD '#####' ;
 
 ## command for loading data
 
-- `python manage.py load_csv -c CREDENTIALS_FILE 150_kickapoo_0030.csv 150_kickapoo_0031.csv ...`
+- `python manage.py load_csv 150_kickapoo_0030.csv 150_kickapoo_0031.csv ...`
 
-## Clearing database and migrations to start over
+## Clearing the database
+
+### Just emptying the database
+
+`python3 manage.py clear_database`
+
+(This will prompt `Are you sure?`.)
+
+### Clearing the database and migrations to start over completely
 
 https://simpleisbetterthancomplex.com/tutorial/2016/07/26/how-to-reset-migrations.html "Scenario 1"
 https://www.techiediaries.com/resetting-django-migrations/
@@ -34,7 +42,7 @@ find . -path "*/migrations/*.py" -not -name "__init__.py" -delete
 find . -path "*/migrations/*.pyc"
 find . -path "*/migrations/*.pyc"  -delete
 ```
-Drop the relevant database.
+Drop the relevant database and create it again.
 ```
 psql DBNAME USERNAME
 DROP DATABASE cwb;

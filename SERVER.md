@@ -43,3 +43,7 @@ https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postg
    }
   }
 ```
+
+## Miscellaneous
+
+`/usr/local/bin/emacs-nw`
