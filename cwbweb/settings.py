@@ -28,7 +28,7 @@ SECRET_KEY = 'django-insecure-a5oxud15-zcdnihuv7(t0qsrt=ma4ah_vf20i$5rc@70_ld3tv
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['cwb.sheffield.ac.uk', 'localhost', '127.0.0.1']
 
 
 # Application definition
@@ -127,7 +127,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+
+# TODO set this
+# STATIC_ROOT = os.path.join(BASE_DIR, 'static/')
+# according to DigitalOcean page
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
