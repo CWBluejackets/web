@@ -17,4 +17,13 @@ https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postg
     ```
 - `/etc/systemd/system/gunicorn.socket` created with sudoedit
 - `/etc/systemd/system/gunicorn.service` created with sudoedit
+- `/etc/nginx/sites-available/cwb` created with sudoedit and then
+  ```shell
+  cd /etc/nginx/sites-enabled
+  sudo ln -s /etc/nginx/sites-available/cwb
+  ```
 
+## TODO
+
+- upload some test data
+- fix the static content
