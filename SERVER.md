@@ -4,6 +4,8 @@
 
 - upload some test data
 - fix the static content
+- `favicon.ico`
+- some CSS
 
 ## Files created and modified on `cwb.sheffield.ac.uk`
 
