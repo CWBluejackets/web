@@ -37,7 +37,7 @@ CREATE USER cwb WITH ENCRYPTED PASSWORD '#####' ;
 
 (This will prompt `Are you sure?`.)
 
-### Clearing the database and migrations to start over completely
+### Clearing the database and migrations out to start over completely
 
 https://simpleisbetterthancomplex.com/tutorial/2016/07/26/how-to-reset-migrations.html "Scenario 1"
 https://www.techiediaries.com/resetting-django-migrations/
@@ -51,14 +51,26 @@ find . -path "*/migrations/*.pyc"  -delete
 ```
 Drop the relevant database and create it again.
 ```
-psql DBNAME USERNAME
+sudo -i
+sudo -u postgres psql
 DROP DATABASE cwb;
-CREATE DATABASE cwb;
+CREATE DATABASE cwb WITH OWNER cwb;
 ```
 
-Migrate again:
+Migrate again (in the shell using the venv:
 ```
+source cwbweb/bin/activate
+cd bluejackets-web
 python manage.py makemigrations 
 python manage.py check
 python manage.py migrate
+```
+
+Checking results (in the postgres console)
+```
+sudo -i
+sudo -u postgres psql
+\l        # list databases
+\c cwb    # connect to database
+\dt       # list tables
 ```
