@@ -146,7 +146,7 @@ def convert_date(date_string: str) -> date:
     :param date_string: e.g. "28/01/63"
     :return: e.g. date(1863, 02, 28)
     """
-    match = DATE_RE.fullmatch(date_string)
+    match = DATE_RE.match(date_string)
     day = int(match.group(1))
     month = int(match.group(2))
     year = 1800 + int(match.group(3))
