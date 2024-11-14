@@ -132,11 +132,14 @@ def get_or_create_muster(vessel, muster_date_str):
     :return: Muster object
     """
     muster_date = convert_date(muster_date_str)
-    try:
-        muster = Muster.objects.get(vessel=vessel, date=muster_date)
-    except Muster.DoesNotExist:
-        muster = Muster(vessel=vessel, date=muster_date)
-        muster.save()
+    if muster_date:
+        try:
+            muster = Muster.objects.get(vessel=vessel, date=muster_date)
+        except Muster.DoesNotExist:
+            muster = Muster(vessel=vessel, date=muster_date)
+            muster.save()
+    else:
+        muster = None
     return muster
 
 
@@ -147,17 +150,15 @@ def convert_date(date_string: str) -> date:
     :return: e.g. date(1863, 02, 28)
     """
     match = DATE_RE.match(date_string)
-    day = int(match.group(1))
-    month = int(match.group(2))
-    year = 1800 + int(match.group(3))
-    return date(year, month, day)
-
-
-# TODO
-# Process row by passing a map of previous values, column map, and row contents to one
-# function that returns a map of current (resolved) values, a map of literal values,
-# a map of confidence scores, and an expanded row with resolved values (5 columns per workflow)
-# so we can output a debugging CSV showing the literal and resolved values.
+    if match:
+        day = int(match.group(1))
+        month = int(match.group(2))
+        year = 1800 + int(match.group(3))
+        result = date(year, month, day)
+    else:
+        print(f'Cannot parse muster date {date_string}')
+        result = None
+    return result
 
 
 def process_row(sheet, column_map, row_data: dict) -> None:
