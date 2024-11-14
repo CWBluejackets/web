@@ -30,6 +30,10 @@ def process_file(metadata: Metadata, filename: str, debug_dir: str):
     nara_url = file_metadata['nara_url']
     vessel = get_or_create_vessel(vessel_name)
     muster = get_or_create_muster(vessel, muster_date)
+    if not muster:
+        print('Skipping this one!')
+        return
+    # keep going if we can
     sheet = Sheet(muster=muster, form_type=form_type, nara_url=nara_url,
                   nara_sheet_no=sheet_number, nara_volume_no=volume,
                   filename=filename)
