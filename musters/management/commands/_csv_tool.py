@@ -1,6 +1,7 @@
 import csv
 import os
 import re
+from collections import Counter
 from datetime import date
 from typing import Tuple
 
@@ -50,12 +51,17 @@ def process_file(metadata: Metadata, filename: str, debug_dir: str):
                 column_map = make_column_map(columns)
             else:
                 row_data = convert_row_to_record(row, column_map)
-                resolve_row(previous_row_data, row_data)
-                process_row(sheet, column_map, row_data)
-                if debug_filename:
-                    debug_rows.append(make_debug_row(row_data))
-                previous_row_data = row_data
-    sheet.save()
+                if validate_status(row_data):
+                    # TODO count number of refer, blank, keep and use a heuristic to treat
+                    # the whole rwo as blank
+                    resolve_row(previous_row_data, row_data)
+                    process_row(sheet, column_map, row_data)
+                    if debug_filename:
+                        debug_rows.append(make_debug_row(row_data))
+                    previous_row_data = row_data
+                else:
+                    print(f'Ignoring row {row_data["row_no"]} as blank')
+        sheet.save()
     if debug_filename:
         with open(debug_filename, 'w') as f:
             writer = csv.writer(f)
@@ -77,6 +83,25 @@ def convert_row_to_record(row: list, column_map: dict) -> dict:
     # Note: 'resolved' values are modified later
     # if 'status'=='blank' OR by ditto resolution
     return result
+
+
+def validate_status(row_record):
+    '''
+    Treat a row as valid if it contains any 'keep' confidence score;
+    or invalid if 'blank' outnumbers 'refer'
+    or valid otherwise
+    :param row_record:
+    :return:
+    '''
+    content = row_record['content']
+    count = Counter(value['status'] for value in content.values())
+    if count['keep']:
+        valid = True
+    elif count['blank'] > count['refer']:
+        valid = False
+    else:
+        valid = True
+    return valid
 
 
 def make_debug_filename(debug_dir: str, input_path: str):
