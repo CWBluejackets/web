@@ -20,6 +20,7 @@ def process_file(metadata: Metadata, filename: str, debug_dir: str):
     :return:
     """
     index_key = make_index_key_from_pathname(filename)
+    print(f'Reading {filename} with key {index_key}')
     file_metadata = metadata.get_metadata(index_key)
     vessel_name = file_metadata['vessel_ui']
     volume = file_metadata['volume']
