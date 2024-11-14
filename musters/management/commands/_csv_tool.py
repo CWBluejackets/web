@@ -5,7 +5,7 @@ from datetime import date
 from typing import Tuple
 
 from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
-from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster
+from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster, STRING_LENGTH
 from ._ditto import resolve_row
 
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
@@ -208,6 +208,12 @@ def create_cell(muster_line, row_data, workflow_id):
     machine_string = row_data['content'][workflow_id]['htr']
     resolved = row_data['content'][workflow_id]['resolved']
     contains_ditto = (machine_string != resolved)
+    if len(machine_string) > STRING_LENGTH:
+        print(f'Truncating HTR {workflow_id} "{machine_string}"')
+        machine_string = machine_string[:STRING_LENGTH]
+    if len(resolved) > STRING_LENGTH:
+        print(f'Truncating resolved {workflow_id} "{resolved}"')
+        resolved = resolved[:STRING_LENGTH]
     cell = MusterCell(machine_string=machine_string, confidence=confidence,
                       value=resolved, contains_ditto=contains_ditto)
     cell.save()
