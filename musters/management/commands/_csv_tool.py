@@ -51,9 +51,7 @@ def process_file(metadata: Metadata, filename: str, debug_dir: str):
                 column_map = make_column_map(columns)
             else:
                 row_data = convert_row_to_record(row, column_map)
-                if validate_status(row_data):
-                    # TODO count number of refer, blank, keep and use a heuristic to treat
-                    # the whole rwo as blank
+                if validate_row_status(row_data):
                     resolve_row(previous_row_data, row_data)
                     process_row(sheet, column_map, row_data)
                     if debug_filename:
@@ -85,7 +83,7 @@ def convert_row_to_record(row: list, column_map: dict) -> dict:
     return result
 
 
-def validate_status(row_record):
+def validate_row_status(row_record):
     '''
     Treat a row as valid if it contains any 'keep' confidence score;
     or invalid if 'blank' outnumbers 'refer'
