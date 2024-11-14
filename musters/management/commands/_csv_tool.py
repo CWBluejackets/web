@@ -14,6 +14,7 @@ DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
 def process_file(metadata: Metadata, filename: str, debug_dir: str):
     """
     Create a sheet and add it and its lines to the database.
+    :param debug_dir:
     :param metadata: object derived from muster log and inventory
     :param filename: CSV file name
     :return:
