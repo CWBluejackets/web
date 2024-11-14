@@ -18,6 +18,8 @@ def resolve_row(previous_row_data: dict, current_row_data: dict) -> None:
     :param previous_row_data:
     :param current_row_data: modified to add 'resolved' to each cell
     """
+    # TODO count number of refer, blank, keep and use a heuristic to treat
+    # the whole rwo as blank
     for workflow_id in current_row_data['content'].keys():
         cell_data = current_row_data['content'][workflow_id]
         if cell_data['status']  == 'blank':
