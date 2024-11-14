@@ -18,7 +18,7 @@ VESSEL_CORRECTIONS = {'adriondack': 'adirondack',
                       'hollycock': 'hollyhock',
                       'howquait': 'howquah',
                       'lackwanna': 'lackawanna',
-                      'Farallones': 'farrallones'
+                      'farallones': 'farrallones'
                       }
 
 # columns:
