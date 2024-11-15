@@ -54,14 +54,18 @@ def resolve_general_ditto(previous_value: str, literal: str) -> str:
 
 def resolve_tokens(previous_tokens, current_tokens) -> str:
     accumulator = []
+    last_was_ditto = False
     for previous_token, current_token in zip_longest(previous_tokens, current_tokens, fillvalue=''):
         if DITTO.match(current_token):
             accumulator.append(previous_token)
+            last_was_ditto = True
         elif current_token:
             accumulator.append(current_token)
+            last_was_ditto = False
         else:
             accumulator.append(previous_token)
-    if len(previous_tokens) > len(current_tokens):
+            last_was_ditto = False
+    if last_was_ditto and (len(previous_tokens) > len(current_tokens)):
         accumulator.extend(previous_tokens[len(current_tokens):])
     return ' '.join(accumulator)
 
@@ -87,7 +91,7 @@ def tokenize_ehc(ehc: str):
     result = []
     while tokens:
         token = tokens.popleft()
-        if tokens and PREFIX.fullmatch(token):
+        if tokens and PREFIX.fullmatch(token) and not DITTO.match(tokens[0]):
             result.append(token + ' ' + tokens.popleft())
         else:
             result.append(token)
