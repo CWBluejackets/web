@@ -46,3 +46,9 @@
 
 - List databases:
   `sudo -u postgres psql --list`
+
+## favicon generation
+
+https://askubuntu.com/questions/867567/convert-jpg-or-png-to-ico-using-terminal-and-back
+
+`convert cwb-hat.jpg -define icon:auto-resize=256,64,48,32,16 favicon.ico`
