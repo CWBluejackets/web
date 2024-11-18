@@ -16,8 +16,16 @@ class SearchForm(forms.Form):
                                     required=False)
     vessel = forms.CharField(label='Vessel', max_length=STRING_LENGTH,
                              required=False)
-    place_of_birth = forms.CharField(label='Place Of Birth', max_length=STRING_LENGTH,
+    where_born = forms.CharField(label='Place Of Birth', max_length=STRING_LENGTH,
+                                 required=False)
+    rating = forms.CharField(label='Rating', max_length=STRING_LENGTH,
+                             required=False)
+    where_enlisted = forms.CharField(label='Place Of Enlistment', max_length=STRING_LENGTH,
                                      required=False)
+    occupation = forms.CharField(label='Occupation', max_length=STRING_LENGTH,
+                                 required=False)
+    eyes_hair_complexion = forms.CharField(label='Eyes hair complexion', max_length=STRING_LENGTH,
+                                            required=False)
     start_date = forms.DateField(label='Start Date', required=False,
                                  widget=forms.SelectDateWidget(years=YEARS),
                                  initial=DEFAULT_START_DATE)

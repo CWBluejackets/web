@@ -32,9 +32,21 @@ def index(request):
     vessel = request.GET.get('vessel')
     if vessel:
         search_arguments['sheet__muster__vessel__name__icontains'] = vessel
-    place_of_birth = request.GET.get('place_of_birth')
-    if place_of_birth:
-        search_arguments['where_born__value__icontains'] = place_of_birth
+    where_born = request.GET.get('where_born')
+    if where_born:
+        search_arguments['where_born__value__icontains'] = where_born
+    rating = request.GET.get('rating')
+    if rating:
+        search_arguments['rating__value__icontains'] = rating
+    where_enlisted = request.GET.get('where_enlisted')
+    if where_enlisted:
+        search_arguments['where_enlisted__value__icontains'] = where_enlisted
+    occupation = request.GET.get('occupation')
+    if occupation:
+        search_arguments['occupation__value__icontains'] = occupation
+    eyes_hair_complextion = request.GET.get('eyes_hair_complextion')
+    if eyes_hair_complextion:
+        search_arguments['eyes_hair_complextion__value__icontains'] = eyes_hair_complextion
 
     # GET: start_date_month: 3
     # GET: start_date_day: 5
@@ -57,7 +69,7 @@ def index(request):
     start_date = request.GET.get('start_date') or DEFAULT_START_DATE
     end_date = request.GET.get('end_date') or DEFAULT_END_DATE
 
-    if any([personal_name, vessel, place_of_birth]):
+    if any([personal_name, vessel, where_born]):
         # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
         print(f'Arguments: {search_arguments}')
         # ordering required for pagination
