@@ -44,6 +44,12 @@ https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postg
   }
 ```
 
-## Miscellaneous
-
-`/usr/local/bin/emacs-nw`
+## Updating the website with changes in the repository
+```shell
+ssh -A cwb
+cd bluejackets-web
+git pull
+# must restart gunicorn (wsgi server) to make updates show 
+sudo service gunicon restart
+sudo service nginx restart
+```
