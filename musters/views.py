@@ -69,7 +69,7 @@ def index(request):
     start_date = request.GET.get('start_date') or DEFAULT_START_DATE
     end_date = request.GET.get('end_date') or DEFAULT_END_DATE
 
-    if any([personal_name, vessel, where_born]):
+    if any([personal_name, vessel, where_born, rating, where_enlisted, eyes_hair_complextion, occupation]):
         # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
         print(f'Arguments: {search_arguments}')
         # ordering required for pagination
