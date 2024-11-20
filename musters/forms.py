@@ -25,7 +25,7 @@ class SearchForm(forms.Form):
     occupation = forms.CharField(label='Occupation', max_length=STRING_LENGTH,
                                  required=False)
     eyes_hair_complexion = forms.CharField(label='Eyes hair complexion', max_length=STRING_LENGTH,
-                                            required=False)
+                                           required=False)
     start_date = forms.DateField(label='Start Date', required=False,
                                  widget=forms.SelectDateWidget(years=YEARS),
                                  initial=DEFAULT_START_DATE)
