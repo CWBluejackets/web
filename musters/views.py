@@ -44,9 +44,9 @@ def index(request):
     occupation = request.GET.get('occupation')
     if occupation:
         search_arguments['occupation__value__icontains'] = occupation
-    eyes_hair_complextion = request.GET.get('eyes_hair_complextion')
-    if eyes_hair_complextion:
-        search_arguments['eyes_hair_complextion__value__icontains'] = eyes_hair_complextion
+    eyes_hair_complexion = request.GET.get('eyes_hair_complexion')
+    if eyes_hair_complexion:
+        search_arguments['eyes_hair_complexion__value__icontains'] = eyes_hair_complexion
 
     # GET: start_date_month: 3
     # GET: start_date_day: 5
@@ -69,7 +69,7 @@ def index(request):
     start_date = request.GET.get('start_date') or DEFAULT_START_DATE
     end_date = request.GET.get('end_date') or DEFAULT_END_DATE
 
-    if any([personal_name, vessel, where_born, rating, where_enlisted, eyes_hair_complextion, occupation]):
+    if any([personal_name, vessel, where_born, rating, where_enlisted, eyes_hair_complexion, occupation]):
         # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
         print(f'Arguments: {search_arguments}')
         # ordering required for pagination
