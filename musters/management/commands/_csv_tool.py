@@ -3,7 +3,6 @@ import os
 import re
 from collections import Counter
 from datetime import date
-from typing import Tuple
 
 from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
 from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster, STRING_LENGTH

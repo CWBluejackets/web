@@ -4,8 +4,7 @@ import re
 
 from django.core.management.base import BaseCommand
 
-from musters.management.commands._csv_tool import process_file
-from musters.management.commands._metadata_handling import Metadata
+from musters.management.commands._corrections import assemble_subjects, make_corrections
 
 
 # https://docs.djangoproject.com/en/dev/howto/custom-management-commands/
@@ -45,5 +44,5 @@ class Command(BaseCommand):
         # credentials are loaded in settings.py
         os.makedirs(options['debug_dir'], exist_ok=True)
 
-        for input_file in options['input_files']:
-            process_file(metadata, input_file, options['debug_dir'])
+        subject_data = assemble_subjects(options['batch_files'])
+        make_corrections(subject_data, options['updates'], options['debug_dir'])
