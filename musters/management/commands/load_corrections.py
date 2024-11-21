@@ -30,19 +30,11 @@ class Command(BaseCommand):
                             metavar='classifications.json',
                             help='JSON file produced by phase2-process-classifications.py')
 
-        parser.add_argument('-d', dest='debug_dir',
-                            type=str,
-                            default=None,
-                            metavar='DIR',
-                            help='debug CSV output directory')
-
         parser.add_argument('batch_files', metavar='BATCH_01234_updated.json',
                             nargs='+',
                             help='batch files updated with subject IDs')
 
     def handle(self, *args, **options):
         # credentials are loaded in settings.py
-        os.makedirs(options['debug_dir'], exist_ok=True)
-
         subject_data = assemble_subjects(options['batch_files'])
-        make_corrections(subject_data, options['updates'], options['debug_dir'])
+        make_corrections(subject_data, options['updates'])
