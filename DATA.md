@@ -37,19 +37,19 @@
 - auto PK
 - sheet FK
 - row_no = integer
-- name = FK MusterCell, nullable
-- ship_no = FK MusterCell, nullable
-- rating = FK MusterCell, nullable
-- where_born = FK MusterCell, nullable
-- occupation = FK MusterCell, nullable
-- age = FK MusterCell, nullable
-- where_enlisted = FK MusterCell, nullable
-- date_of_enlistment = FK MusterCell, nullable
-- term_of_enlistment = FK MusterCell, nullable
-- eyes_hair_complexion = FK MusterCell, nullable
-- height = FK MusterCell, nullable
-- country_of_birth = FK DerivedCell, nullable
-- ethnicity = FK DerivedCell, nullable
+- name = FK MusterCell, nullable (21955)
+- ship_no = FK MusterCell, nullable (22031)
+- rating = FK MusterCell, nullable (21969)
+- where_born = FK MusterCell, nullable (21986)
+- occupation = FK MusterCell, nullable (21987)
+- age = FK MusterCell, nullable (22014)
+- where_enlisted = FK MusterCell, nullable (22815)
+- date_of_enlistment = FK MusterCell, nullable (22016)
+- term_of_enlistment = FK MusterCell, nullable (22038)
+- eyes_hair_complexion = FK MusterCell, nullable (22044)
+- height = FK MusterCell, nullable (22045)
+- country_of_birth = FK DerivedCell, nullable (not yet implemented)
+- ethnicity = FK DerivedCell, nullable (not yet implemented)
 
 ## AncestryRecord
 - auto PK

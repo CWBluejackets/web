@@ -2,10 +2,8 @@
 
 ## TODO
 
-- upload some test data
-- fix the static content
-- `favicon.ico`
 - some CSS
+- `favicon.ico`
 
 ## Files created and modified on `cwb.sheffield.ac.uk`
 
@@ -44,7 +42,7 @@ https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postg
   }
 ```
 
-## Updating the website with changes in the repository
+## Updating the website with changes in the repository (Django project)
 ```shell
 ssh -A cwb
 cd bluejackets-web
