@@ -31,7 +31,7 @@ https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postg
 ## Database credentials file:
 
 - Location: `/home/sa_li1af/.cwb_django.json`
-- Location set in `bluejackets-web/cwbweb/settings.py`
+- Set in `bluejackets-web/cwbweb/settings.py`
 - Contents:
 ```json
   {
@@ -44,6 +44,7 @@ https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postg
 
 ## Updating the website with changes in the repository (Django project)
 ```shell
+# -A forwards ssh-agent to remote host
 ssh -A cwb
 cd bluejackets-web
 git pull
