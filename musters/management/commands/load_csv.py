@@ -11,14 +11,10 @@ from musters.management.commands._metadata_handling import Metadata
 
 # USAGE:
 # conda activate cwbweb
-# python manage.py load_csv <OPTIONS AND ARGUMENTS>
-# python manage.py load_csv -c ~/.cwb_django.json -m path/to/Master_Sheet_Entry_Log.csv
+# python manage.py load_csv -m path/to/Master_Sheet_Entry_Log.csv
 #                           -M path/to/Muster_Roll_Inventory.csv
 #                           path/to/pipeline/output/105_delaware_0007.csv
-#                           path/to/pipeline/output/120_estrella_0011.csv
-
-
-FILENAME_RE = re.compile(r'(\d+)_(.+)_(\d+)\.csv')
+#                           path/to/pipeline/output/120_estrella_0011.csv ...
 
 
 class Command(BaseCommand):
@@ -54,4 +50,3 @@ class Command(BaseCommand):
 
         for input_file in options['input_files']:
             process_file(metadata, input_file, options['debug_dir'])
-
