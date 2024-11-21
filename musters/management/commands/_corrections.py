@@ -1,4 +1,11 @@
 import json
+from datetime import date
+
+from django.db.migrations.exceptions import NodeNotFoundError
+from django.db.models import Model
+
+from _csv_tool import convert_date
+from musters.models import Sheet, Vessel, Muster, MusterLine, MusterCell
 
 
 def assemble_subjects(batch_files) -> dict:
@@ -13,6 +20,7 @@ def assemble_subjects(batch_files) -> dict:
             results.update(contents)
             print(f'Cumulative: {len(results)}')
     return results
+
 
 # manifest format (updated after uploading subject set)
 # {'batch_name': batch_name,
@@ -42,8 +50,7 @@ def assemble_subjects(batch_files) -> dict:
 #    }
 # }
 
-
-# ouptut of phase2-process-classifications.py
+# output of phase2-process-classifications.py
 # {
 #  "95800316": "",
 #  "95800315": "Devine James.",
@@ -64,6 +71,61 @@ def make_corrections(subject_data: dict, update_file: str, debug_dir: str) -> No
     print(f'Loading {update_file}')
     with open(update_file) as f:
         corrections = json.load(f)
-
-    
+    for subject_id, text in corrections.items():
+        metadata = subject_data[subject_id]
+        muster_line = get_muster_line(subject_id, metadata)
+        workflow_id = metadata['#workflow_id']
+        muster_cell = get_muster_cell(muster_line, workflow_id)
+        if muster_cell is not None:
+            muster_cell.value = text
+            muster_cell.save()
+        else:
+            print(f'No valid MusterCell found for {subject_id}')
     return
+
+
+def get_muster_line(subject_id: str, metadata: dict) -> MusterLine:
+    vessel = metadata['vessel']
+    sheet_no = metadata['sheet']
+    muster_date = convert_date(metadata['muster_date'])
+    row_no = metadata['row_no']
+    try:
+        vessel = Vessel.objects.get(name__iexact=vessel)
+        muster = Muster.objects.get(vessel=vessel, muster_date=muster_date)
+        sheet = Sheet.objects.get(muster=muster, nara_sheet_no=sheet_no)
+        muster_line = MusterLine.objects.get(sheet=sheet, row_no=row_no)
+    except Model.DoesNotExist as e:
+        print(f'Cannot find MusterLine for {vessel} {muster_date} {sheet_no} {row_no} subject {subject_id}')
+        muster_line = None
+    return muster_line
+
+
+def get_muster_cell(muster_line: MusterLine, workflow_id: int) -> MusterCell:
+    if muster_line is None:
+        cell = None
+    elif workflow_id == 21955:
+        cell = muster_line.name
+    elif workflow_id == 21969:
+        cell = muster_line.rating
+    elif workflow_id == 21986:
+        cell = muster_line.where_born
+    elif workflow_id == 21987:
+        cell = muster_line.occupation
+    elif workflow_id == 22014:
+        cell = muster_line.age
+    elif workflow_id == 22015:
+        cell = muster_line.where_enlisted
+    elif workflow_id == 22016:
+        cell = muster_line.date_of_enlistment
+    elif workflow_id == 22031:
+        cell = muster_line.ship_no
+    elif workflow_id == 22038:
+        cell = muster_line.term_of_enlistment
+    elif workflow_id == 22044:
+        cell = muster_line.eyes_hair_complexion
+    elif workflow_id == 22045:
+        cell = muster_line.height
+    else:
+        print(f'Invalid workflow id {workflow_id}')
+        cell = None
+    return cell
