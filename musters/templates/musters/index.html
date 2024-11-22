@@ -35,6 +35,7 @@
         <th>Vessel</th>
         <th>Muster date</th>
         <th>Name</th>
+        <th>htr</th>
         <th>Rating</th>
         <th>Where born</th>
         <th>Where enlisted</th>
@@ -52,6 +53,7 @@
         <td>{{ result.sheet.muster.vessel.name }}</td>
         <td>{{ result.sheet.muster.date }}</td>
         <td>{{ result.name.value }}</td>
+        <td>{{ result.name.machine_string }}</td>
         <td>{{ result.rating.value }}</td>
         <td>{{ result.where_born.value }}</td>
         <td>{{ result.where_enlisted.value }}</td>

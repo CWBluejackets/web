@@ -20,9 +20,6 @@ class Command(BaseCommand):
     help = 'Load phase 2 corrections using JSON from classifications and updated batch manifests'
 
     def add_arguments(self, parser):
-        # Positional arguments
-        parser.add_argument("input_files", nargs="+", type=str)
-
         # Named (optional) arguments
         parser.add_argument('-j', dest='updates',
                             type=str,

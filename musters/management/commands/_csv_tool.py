@@ -6,7 +6,7 @@ from datetime import date
 
 from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
 from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster, STRING_LENGTH
-from ._ditto import resolve_row, ALL_DITTO
+from musters.management.commands._ditto import resolve_row, ALL_DITTO
 
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
 
