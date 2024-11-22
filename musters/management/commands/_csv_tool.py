@@ -6,7 +6,7 @@ from datetime import date
 
 from musters.management.commands._metadata_handling import Metadata, make_index_key_from_pathname
 from musters.models import MusterLine, MusterCell, Sheet, Vessel, Muster, STRING_LENGTH
-from ._ditto import resolve_row
+from ._ditto import resolve_row, ALL_DITTO
 
 DATE_RE = re.compile(r'(\d+)/(\d+)/(\d+)')
 
@@ -92,7 +92,8 @@ def validate_row_status(row_record):
     '''
     content = row_record['content']
     count = Counter(value['status'] for value in content.values())
-    if count['keep']:
+    ditto_count = len([ALL_DITTO.fullmatch(value['htr']) for value in content.values()])
+    if count['keep'] - ditto_count > 0:
         valid = True
     elif count['blank'] > count['refer']:
         valid = False

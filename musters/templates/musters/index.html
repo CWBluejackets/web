@@ -45,6 +45,7 @@
         <th>Eyes hair complexion</th>
         <th>Height</th>
         <th>Ship's number</th>
+        <th>Row</th>
     </tr>
     {% for result in page_obj %}
     <tr>
@@ -61,6 +62,7 @@
         <td>{{ result.eyes_hair_complexion.value }}</td>
         <td>{{ result.height.value }}</td>
         <td>{{ result.ship_no.value }}</td>
+        <td>{{ result.row_no }}</td>
     </tr>
     {% endfor %}
 </table>
