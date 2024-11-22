@@ -30,6 +30,8 @@ def resolve_row(previous_row_data: dict, current_row_data: dict) -> None:
 
 
 def resolve_cell(previous_value: str, literal: str, workflow_id: str) -> str:
+    if previous_value is None:
+        return literal
     # if it's all ditto(s) and perhaps whitespace, copy the whole previous value
     if ALL_DITTO.fullmatch(literal):
         return previous_value

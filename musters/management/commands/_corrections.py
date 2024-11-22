@@ -5,6 +5,7 @@ from django.db.migrations.exceptions import NodeNotFoundError
 from django.db.models import Model
 
 from _csv_tool import convert_date
+from musters.management.commands._ditto import resolve_cell
 from musters.models import Sheet, Vessel, Muster, MusterLine, MusterCell
 
 
@@ -72,12 +73,23 @@ def make_corrections(subject_data: dict, update_file: str) -> None:
         corrections = json.load(f)
     for subject_id, text in corrections.items():
         metadata = subject_data[subject_id]
-        muster_line = get_muster_line(subject_id, metadata)
+        sheet = get_sheet(subject_id, metadata)
+        row_no = metadata['row_no']
+        muster_line = get_muster_line(sheet, row_no, subject_id)
         workflow_id = metadata['#workflow_id']
         muster_cell = get_muster_cell(muster_line, workflow_id)
+        if row_no > 0:
+            previous_line = get_muster_line(sheet, row_no - 1, 'previous')
+            if previous_line:
+                previous_cell = get_muster_cell(previous_line, workflow_id)
+                previous_value = previous_cell.value
+            else:
+                previous_value = None
         if muster_cell is not None:
+            # ditto resolution if applicable
             old_value = muster_cell.value
-            muster_cell.value = text
+            resolved_value = resolve_cell(previous_value, text, workflow_id)
+            muster_cell.value = resolved_value
             muster_cell.save()
             print(f"{subject_id} {workflow_id} Corrected '{old_value}' -> '{text}'")
         else:
@@ -85,7 +97,7 @@ def make_corrections(subject_data: dict, update_file: str) -> None:
     return
 
 
-def get_muster_line(subject_id: str, metadata: dict) -> MusterLine:
+def get_sheet(subject_id: str, metadata: dict) -> Sheet:
     vessel = metadata['vessel']
     sheet_no = metadata['sheet']
     muster_date = convert_date(metadata['muster_date'])
@@ -94,9 +106,17 @@ def get_muster_line(subject_id: str, metadata: dict) -> MusterLine:
         vessel = Vessel.objects.get(name__iexact=vessel)
         muster = Muster.objects.get(vessel=vessel, muster_date=muster_date)
         sheet = Sheet.objects.get(muster=muster, nara_sheet_no=sheet_no)
+    except Model.DoesNotExist as e:
+        print(f'Cannot find Sheet for {vessel} {muster_date} {sheet_no} subject {subject_id}')
+        sheet = None
+    return sheet
+
+
+def get_muster_line(sheet, row_no, subject_id) -> MusterLine:
+    try:
         muster_line = MusterLine.objects.get(sheet=sheet, row_no=row_no)
     except Model.DoesNotExist as e:
-        print(f'Cannot find MusterLine for {vessel} {muster_date} {sheet_no} {row_no} subject {subject_id}')
+        print(f'Cannot find MusterLine for {row_no} subject {subject_id}')
         muster_line = None
     return muster_line
 
