@@ -46,7 +46,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         # credentials are loaded in settings.py
         metadata = Metadata(options['muster_log'], options['muster_inventory'])
-        os.makedirs(options['debug_dir'], exist_ok=True)
+        if options['debug_dir']:
+            os.makedirs(options['debug_dir'], exist_ok=True)
 
         for input_file in options['input_files']:
             process_file(metadata, input_file, options['debug_dir'])
