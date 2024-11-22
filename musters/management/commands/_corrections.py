@@ -66,12 +66,16 @@ def make_corrections(subject_data: dict, update_file: str) -> None:
     :return:
     """
     updated = 0
-    ignored = 0
+    no_metadata = 0
     not_found = 0
+    print(list(subject_data.keys())[:10])
     print()
     print(f'Loading {update_file}')
     with open(update_file) as f:
         corrections = json.load(f)
+    print(f'Corrections found: {len(corrections)}')
+    print(list(corrections.keys())[:10])
+    print('Intersection:', len(corrections.keys() & subject_data.keys()))
     for subject_id, text in corrections.items():
         try:
             metadata = subject_data[subject_id]
@@ -100,8 +104,8 @@ def make_corrections(subject_data: dict, update_file: str) -> None:
                 not_found += 1
         except KeyError:
             print(f'No metadata for {subject_id}')
-            ignored += 1
-    print(f'Ignored {ignored}; updated {updated}; not found {not_found}')
+            no_metadata += 1
+    print(f'no metadata {no_metadata}; updated {updated}; no cell found {not_found}')
     return
 
 
