@@ -87,7 +87,7 @@ def make_corrections(subject_data: dict, update_file: str, dry_run: bool) -> Non
             no_metadata += 1
             continue
         sheet = get_sheet(subject_id, metadata)
-        row_no = metadata['row_no']
+        row_no = metadata['#row_no']
         muster_line = get_muster_line(sheet, row_no, subject_id)
         workflow_id = metadata['#workflow_id']
         muster_cell = get_muster_cell(muster_line, workflow_id)
@@ -116,21 +116,29 @@ def get_sheet(subject_id: str, metadata: dict) -> Sheet:
     vessel = metadata['vessel']
     sheet_no = metadata['sheet']
     muster_date = convert_date(metadata['muster_date'])
-    row_no = metadata['row_no']
+    row_no = metadata['#row_no']
     try:
         vessel = Vessel.objects.get(name__iexact=vessel)
-        muster = Muster.objects.get(vessel=vessel, muster_date=muster_date)
+    except Vessel.DoesNotExist as e:
+        print(f'Cannot find vessel {vessel} for subject {subject_id}')
+        return None
+    try:
+        muster = Muster.objects.get(vessel=vessel, date=muster_date)
+    except Muster.DoesNotExist as e:
+        print(f'Cannot find muster {vessel} {muster_date} for subject {subject_id}')
+        return None
+    try:
         sheet = Sheet.objects.get(muster=muster, nara_sheet_no=sheet_no)
-    except Model.DoesNotExist as e:
-        print(f'Cannot find Sheet for {vessel} {muster_date} {sheet_no} subject {subject_id}')
-        sheet = None
+    except Sheet.DoesNotExist:
+        print(f'Cannot find sheet {vessel} {muster_date} {sheet_no} for subject {subject_id}')
+        return None
     return sheet
 
 
 def get_muster_line(sheet, row_no, subject_id) -> MusterLine:
     try:
         muster_line = MusterLine.objects.get(sheet=sheet, row_no=row_no)
-    except Model.DoesNotExist as e:
+    except MusterLine.DoesNotExist as e:
         print(f'Cannot find MusterLine for {row_no} subject {subject_id}')
         muster_line = None
     return muster_line
