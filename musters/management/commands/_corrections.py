@@ -82,33 +82,32 @@ def make_corrections(subject_data: dict, update_file: str, dry_run: bool) -> Non
     for subject_id, text in corrections.items():
         try:
             metadata = subject_data[subject_id]
-            sheet = get_sheet(subject_id, metadata)
-            row_no = metadata['row_no']
-            muster_line = get_muster_line(sheet, row_no, subject_id)
-            workflow_id = metadata['#workflow_id']
-            muster_cell = get_muster_cell(muster_line, workflow_id)
-            # previous_value is the string from the cell above, for ditto resolution
-            previous_value = None
-            if row_no > 0:
-                previous_line = get_muster_line(sheet, row_no - 1, 'previous')
-                if previous_line:
-                    previous_cell = get_muster_cell(previous_line, workflow_id)
-                    previous_value = previous_cell.value
-            if muster_cell is not None:
-                # old_value is what was in this cell
-                old_value = muster_cell.value
-                resolved_value = resolve_cell(previous_value, text, workflow_id)
-                if not dry_run:
-                    muster_cell.value = resolved_value
-                    muster_cell.save()
-                updated += 1
-                print(f"{subject_id} {workflow_id} Corrected '{old_value}' -> '{text}'")
-            else:
-                print(f'No valid MusterCell found for {subject_id}')
-                not_found += 1
         except KeyError:
-            print(f'No metadata for {subject_id} {type(subject_id)}')
+            print(f'No metadata for {subject_id}')
             no_metadata += 1
+            continue
+        sheet = get_sheet(subject_id, metadata)
+        row_no = metadata['row_no']
+        muster_line = get_muster_line(sheet, row_no, subject_id)
+        workflow_id = metadata['#workflow_id']
+        muster_cell = get_muster_cell(muster_line, workflow_id)
+        previous_value = None
+        if row_no > 0:
+            previous_line = get_muster_line(sheet, row_no - 1, 'previous')
+            if previous_line:
+                previous_cell = get_muster_cell(previous_line, workflow_id)
+                previous_value = previous_cell.value
+        if muster_cell is not None:
+            # ditto resolution if applicable
+            old_value = muster_cell.value
+            resolved_value = resolve_cell(previous_value, text, workflow_id)
+            muster_cell.value = resolved_value
+            updated += 1
+            muster_cell.save()
+            print(f"{subject_id} {workflow_id} Corrected '{old_value}' -> '{text}'")
+        else:
+            print(f'No valid MusterCell found for {subject_id}')
+            not_found += 1
     print(f'no metadata {no_metadata}; updated {updated}; no cell found {not_found}')
     return
 
