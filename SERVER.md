@@ -52,3 +52,14 @@ git pull
 sudo service gunicon restart
 sudo service nginx restart
 ```
+
+## Updating changes to static files on the website
+```shell
+ssh -A cwb
+cd bluejackets-web
+git pull
+source ../cwbweb/bin/activate
+python manage.py collectstatic
+```
+and maybe restart gunicorn and nginx as above
+
