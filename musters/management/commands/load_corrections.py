@@ -1,6 +1,5 @@
-import json
 import os
-import re
+from datetime import datetime
 
 from django.core.management.base import BaseCommand
 
@@ -15,6 +14,8 @@ from musters.management.commands._corrections import assemble_subjects, make_cor
 #                                      path/to/pipeline/output/manifest_BATCH_00000_updated.json
 #                                      path/to/pipeline/output/manifest_BATCH_00001_updated.json ...
 
+timestamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+DEFAULT_LOG_FILE = os.path.join(os.environ['HOME'], f'corrections-{timestamp}.json')
 
 class Command(BaseCommand):
     help = 'Load phase 2 corrections using JSON from classifications and updated batch manifests'
@@ -36,7 +37,12 @@ class Command(BaseCommand):
                             nargs='+',
                             help='batch files updated with subject IDs')
 
+        parser.add_argument('-L', dest='log_file',
+                            metavar='FILE.json',
+                            default=DEFAULT_LOG_FILE,
+                            help='JSON ')
+
     def handle(self, *args, **options):
         # credentials are loaded in settings.py
         subject_data = assemble_subjects(options['batch_files'])
-        make_corrections(subject_data, options['updates'], options['dry_run'])
+        make_corrections(subject_data, options['updates'], options['dry_run'], options['log_file'])
