@@ -27,6 +27,11 @@ class Command(BaseCommand):
                             metavar='classifications.json',
                             help='JSON file produced by phase2-process-classifications.py')
 
+        parser.add_argument('-n', dest='dry_run',
+                            action='store_true',
+                            default=False,
+                            help='do NOT modify the database')
+
         parser.add_argument('batch_files', metavar='BATCH_01234_updated.json',
                             nargs='+',
                             help='batch files updated with subject IDs')
@@ -34,4 +39,4 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         # credentials are loaded in settings.py
         subject_data = assemble_subjects(options['batch_files'])
-        make_corrections(subject_data, options['updates'])
+        make_corrections(subject_data, options['updates'], options['dry_run'])
