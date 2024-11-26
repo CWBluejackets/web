@@ -75,7 +75,10 @@ def make_corrections(subject_data: dict, update_file: str, dry_run: bool) -> Non
         corrections = json.load(f)
     print(f'Corrections found: {len(corrections)}')
     print(list(corrections.keys())[:10])
-    print('Intersection:', len(corrections.keys() & subject_data.keys()))
+    print()
+    common_keys = corrections.keys() & subject_data.keys()
+    print('Intersection:', len(common_keys))
+    print(list(common_keys)[:10])
     for subject_id, text in corrections.items():
         try:
             metadata = subject_data[subject_id]
