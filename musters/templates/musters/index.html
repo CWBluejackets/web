@@ -6,88 +6,144 @@
     {% load static %}
     {% load custom_tags %}
     <meta charset="iso-8859-1"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="{% static 'musters/main-style.css' %}">
+	<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <!-- postgres on cwb.sheffield.ac.uk is in Latin1 -->
     <title>Civil War Bluejackets</title>
 </head>
 <body>
-<img src="{% static 'musters/cwb-hat.jpg' %}" alt="Hat" align="right">
-<h1>Civil War Bluejackets</h1>
-<hr/>
+<header>
+<img src="{% static 'musters/cwb-hat.png' %}" width="140px" alt="CWB Hat" align="left">
+	<h1>Civil War Bluejackets</h1>
+</header>
 
-<h2>Search</h2>
-<form action="" method="get">
-    {% csrf_token %}
-    {{ form }}
-    <input type="submit" value="Search"/>
-    <!-- not working yet:
-    <input type="reset" value="Clear"/>
-    -->
-</form>
+<div class="column_layout">
+	<div class="column column_form">
+		<h3>Search</h3>
+		<form action="" method="get">
+			{% csrf_token %}
+			{{ form  }}
+			<input type="submit" value="Search"/>
+			<!-- not working yet:
+			<input type="reset" value="Clear"/>
+			-->
+		</form>
+	</div>
+	<div class="column column_results">
+		{% if searching %}
 
-{% if searching %}
+		<h3>Results</h3>
+		<p>Number of matches: {{nbr_results}} (number of pages: {{nbr_pages}})</p>
+		<div class="pagination">
+			<span class="step-links">
+				{% if page_obj.has_previous %}
+					<a href="?{% url_replace request 'page' 1 %}">&laquo; first</a>
+					<a href="?{% url_replace request 'page' page_obj.previous_page_number %}">previous</a>
+				{% endif %}
 
-<hr/>
-<h2>Results</h2>
-<p>Number of matches: {{nbr_results}} (number of pages: {{nbr_pages}})</p>
+				<span class="current">
+					Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+				</span>
 
-<table>
-    <tr>
-        <th>Vessel</th>
-        <th>Muster date</th>
-        <th>Name</th>
-        <th>htr</th>
-        <th>Rating</th>
-        <th>Where born</th>
-        <th>Where enlisted</th>
-        <th>Date of enlistment</th>
-        <th>Term of enlistment</th>
-        <th>Occupation</th>
-        <th>Age</th>
-        <th>Eyes hair complexion</th>
-        <th>Height</th>
-        <th>Ship's number</th>
-        <th>Row</th>
-    </tr>
-    {% for result in page_obj %}
-    <tr>
-        <td>{{ result.sheet.muster.vessel.name }}</td>
-        <td>{{ result.sheet.muster.date }}</td>
-        <td>{{ result.name.value }}</td>
-        <td>{{ result.name.machine_string }}</td>
-        <td>{{ result.rating.value }}</td>
-        <td>{{ result.where_born.value }}</td>
-        <td>{{ result.where_enlisted.value }}</td>
-        <td>{{ result.date_of_enlistment.value }}</td>
-        <td>{{ result.term_of_enlistment.value }}</td>
-        <td>{{ result.occupation.value }}</td>
-        <td>{{ result.age.value }}</td>
-        <td>{{ result.eyes_hair_complexion.value }}</td>
-        <td>{{ result.height.value }}</td>
-        <td>{{ result.ship_no.value }}</td>
-        <td>{{ result.row_no }}</td>
-    </tr>
-    {% endfor %}
-</table>
+				{% if page_obj.has_next %}
+					<a href="?{% url_replace request 'page' page_obj.next_page_number %}">next</a>
+					<a href="?{% url_replace request 'page' page_obj.num_pages %}">last &raquo;</a>
+				{% endif %}
+			</span>
+		</div>
 
-<div class="pagination">
-    <span class="step-links">
-        {% if page_obj.has_previous %}
-            <a href="?{% url_replace request 'page' 1 %}">&laquo; first</a>
-            <a href="?{% url_replace request 'page' page_obj.previous_page_number %}">previous</a>
-        {% endif %}
+		<table>
+			<tr>
+				<th>Vessel</th>
+				<th>Date</th>
+				<th>Name</th>
+				<th>Rating</th>
+				<th>Where born</th>
+				<th>Where enlisted</th>
+				<th>Date of enlistment</th>
+				<th>Term</th>
+				<th>Occupation</th>
+				<th>Age</th>
+				<th>Description</th>
+				<th>Height</th>
+				<th>Ship's #</th>
+			</tr>
+			{% for result in page_obj %}
+			<tr>
+				<td>{{ result.sheet.muster.vessel.name }}</td>
+				<td>{{ result.sheet.muster.date }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.name.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.name.value }} </td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.rating.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.rating.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.where_born.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.where_born.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.where_enlisted.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.where_enlisted.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.date_of_enlistment.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.date_of_enlistment.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.term_of_enlistment.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.term_of_enlistment.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.occupation.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.occupation.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.age.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.age.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.eyes_hair_complexion.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.eyes_hair_complexion.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.height.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.height.value }}</td>
+				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.ship_no.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.ship_no.value }}</td>
+			</tr>
+			{% endfor %}
+		</table>
 
-        <span class="current">
-            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
-        </span>
+		<div class="pagination">
+			<span class="step-links">
+				{% if page_obj.has_previous %}
+					<a href="?{% url_replace request 'page' 1 %}">&laquo; first</a>
+					<a href="?{% url_replace request 'page' page_obj.previous_page_number %}">previous</a>
+				{% endif %}
 
-        {% if page_obj.has_next %}
-            <a href="?{% url_replace request 'page' page_obj.next_page_number %}">next</a>
-            <a href="?{% url_replace request 'page' page_obj.num_pages %}">last &raquo;</a>
-        {% endif %}
-    </span>
+				<span class="current">
+					Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+				</span>
+
+				{% if page_obj.has_next %}
+					<a href="?{% url_replace request 'page' page_obj.next_page_number %}">next</a>
+					<a href="?{% url_replace request 'page' page_obj.num_pages %}">last &raquo;</a>
+				{% endif %}
+			</span>
+		</div>
+	</div>
 </div>
-
 {% endif %}
 
 </body>
+
+<script>
+$(function () {
+		$("#id_personal_name").autocomplete({
+			source: "{% url 'name-autocomplete' %}",  
+			minLength: 2,
+		});
+	});
+$(function () {
+		$("#id_where_born").autocomplete({
+			source: "{% url 'where-born-autocomplete' %}",  
+			minLength: 2,
+		});
+	});
+$(function () {
+		$("#id_rating").autocomplete({
+			source: "{% url 'rating-autocomplete' %}",  
+			minLength: 2,
+		});
+	});
+$(function () {
+		$("#id_where_enlisted").autocomplete({
+			source: "{% url 'where-enlisted-autocomplete' %}",  
+			minLength: 2,
+		});
+	});
+$(function () {
+		$("#id_occupation").autocomplete({
+			source: "{% url 'occupation-autocomplete' %}",  
+			minLength: 2,
+		});
+	});
+</script>
+	
 </html>
