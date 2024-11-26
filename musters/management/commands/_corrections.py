@@ -102,12 +102,12 @@ def make_corrections(subject_data: dict, update_file: str, dry_run: bool, log_fi
                 previous_value = previous_cell.value
         if muster_cell is not None:
             # old_value = old text in the cell to be corrected
-            old_value = muster_cell.value
+            old_value = str(muster_cell.value)
             resolved_value = resolve_cell(previous_value, text, workflow_id)
+            log['updated'][subject_id] = {'old': old_value, 'new': resolved_value}
             if not dry_run:
                 muster_cell.value = resolved_value
                 muster_cell.save()
-            log['updated'][subject_id] = {'old': old_value, 'new': resolved_value}
             updated += 1
         else:
             not_found += 1
