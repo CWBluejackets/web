@@ -7,11 +7,26 @@ from django.http import HttpResponse
 from musters.models import MusterLine
 from django.template import loader
 from django.contrib.postgres.search import SearchVector
+from django.http import JsonResponse
+from django.db.models import Count
 
 from .forms import SearchForm, DEFAULT_START_DATE, DEFAULT_END_DATE, PAGE_SIZES
 
 
 DEFAULT_PAGE_SIZE = PAGE_SIZES[0]
+
+# Confidence thresholds from pipeline-workflows.json
+conf_thresholds = {'name' : 0.56, 'rating': 0.3, 'where_born': 0.3, 'occupation': 0.61, 'age': 0.6, 'where_enlisted' : 0.4, 'date_of_enlistment':0.31, 'ship_no':0.74, 'term_of_enlistment' : 0.35, 'eyes_hair_complexion' : 0.3, 'height':0.56}
+
+def makeConfImage(conf, field):
+    if conf > conf_thresholds[field]:
+        return 'conf_high.png'
+    elif conf > conf_thresholds[field]*0.66:
+        return 'conf_med.png'
+    elif conf > conf_thresholds[field]*0.33:
+        return 'conf_low.png'
+    else:
+        return 'conf_vlow.png'
 
 def index(request):
     # main page for search
@@ -85,18 +100,35 @@ def index(request):
         page_obj = paginator.get_page(page_number)
         print(f'Page size {page_size}, number {page_nbr}')
         nbr_pages = paginator.num_pages
+        
+        for result in results:
+            result.name.confidence_img = makeConfImage(result.name.confidence, 'name')
+            result.rating.confidence_img = makeConfImage(result.rating.confidence, 'rating')
+            result.where_born.confidence_img = makeConfImage(result.where_born.confidence, 'where_born')
+            result.where_enlisted.confidence_img = makeConfImage(result.where_enlisted.confidence, 'where_enlisted')
+            result.date_of_enlistment.confidence_img = makeConfImage(result.date_of_enlistment.confidence, 'date_of_enlistment')
+            result.term_of_enlistment.confidence_img = makeConfImage(result.term_of_enlistment.confidence, 'term_of_enlistment')
+            result.occupation.confidence_img = makeConfImage(result.occupation.confidence, 'where_born')
+            result.age.confidence_img = makeConfImage(result.age.confidence, 'age')
+            result.eyes_hair_complexion.confidence_img = makeConfImage(result.eyes_hair_complexion.confidence, 'eyes_hair_complexion')
+            result.height.confidence_img = makeConfImage(result.height.confidence, 'height')
+            result.ship_no.confidence_img = makeConfImage(result.ship_no.confidence, 'ship_no')
+        
     else:
         nbr_results = 0
         page_obj = None
         searching = False
         nbr_pages = 0
+        
+    show_conf = True if request.GET.get('show_confidence') == 'on' else False
 
     return render(request, template_name="musters/index.html",
                   context={"form": form,
                            "searching": searching,
                            "nbr_pages": nbr_pages,
                            "nbr_results": nbr_results,
-                           "page_obj": page_obj})
+                           "page_obj": page_obj,
+                           "show_conf": show_conf})
 
 
 def detail(request):
@@ -114,4 +146,35 @@ def get_page_size(request):
     else:
         size = DEFAULT_PAGE_SIZE
     return size
+
+def autocomplete_query(field, term):
+    search_arguments = {}
+    
+    if len(term) > 1:
+        search_arguments[field+'__icontains'] = term.lower()
+        results = MusterLine.objects.filter(**search_arguments).values(field).annotate(total=Count(field)).order_by('-total')[:15]
+        filtered_suggestions = []
+        for result in results:
+            print(result)
+            filtered_suggestions.append(list(result.values())[0])
+    else:
+        filtered_suggestions = []
+        
+    return filtered_suggestions
+    
+def name_autocomplete(request):
+    return JsonResponse(autocomplete_query("name__value", request.GET.get('term','')), safe=False)
+
+def rating_autocomplete(request):
+    return JsonResponse(autocomplete_query("rating__value", request.GET.get('term','')), safe=False)
+    
+def where_born_autocomplete(request):
+    return JsonResponse(autocomplete_query("where_born__value", request.GET.get('term','')), safe=False)
+    
+def where_enlisted_autocomplete(request):
+    return JsonResponse(autocomplete_query("where_enlisted__value", request.GET.get('term','')), safe=False)
+
+def occupation_autocomplete(request):
+    return JsonResponse(autocomplete_query("occupation__value", request.GET.get('term','')), safe=False)
+    
 
