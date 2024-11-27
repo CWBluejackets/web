@@ -22,7 +22,7 @@
 
 <div class="column_layout">
 	<div class="column column_form">
-		<h3>Search</h3>
+		<h4>Search</h4>
 		<form action="" method="get">
 			{% csrf_token %}
 			{{ form  }}
@@ -35,8 +35,8 @@
 	<div class="column column_results">
 		{% if searching %}
 
-		<h3>Results</h3>
-		<p>Number of matches: {{nbr_results}} (number of pages: {{nbr_pages}})</p>
+		<h4>Results</h4>
+		<p>Number of matches: {{nbr_results}} (number of pages: {{nbr_pages}}) | <a href="/download-csv/?make_csv=true{{get_string}}" target="_blank">Download as CSV</a></p>
 		<div class="pagination">
 			<span class="step-links">
 				{% if page_obj.has_previous %}
@@ -57,7 +57,7 @@
 
 		<table>
 			<tr>
-				<th>Vessel</th>
+				<th>Vessel <a href="/stats/?column=sheet__muster__vessel__name{{get_string}}" target="_blank"><img src="{% static 'musters/' %}stats.png"/></a></th>
 				<th>Date</th>
 				<th>Name</th>
 				<th>Rating</th>
@@ -74,7 +74,7 @@
 			{% for result in page_obj %}
 			<tr>
 				<td>{{ result.sheet.muster.vessel.name }}</td>
-				<td>{{ result.sheet.muster.date }}</td>
+				<td><a href="{{ result.sheet.nara_url }}?objectPage={{ result.sheet.nara_sheet_no }}" target="_blank">{{result.sheet.muster.date}}</a></td>
 				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.name.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.name.value }} </td>
 				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.rating.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.rating.value }}</td>
 				<td>{% if show_conf %}<img src="{% static 'musters/' %}{{ result.where_born.confidence_img }}" alt="Confidence: {{ result.name.confidence }}"></img>{% endif %} {{ result.where_born.value }}</td>
@@ -114,6 +114,14 @@
 </body>
 
 <script>
+
+$(function () {
+		$("#id_vessel").autocomplete({
+			source: "{% url 'vessel-autocomplete' %}",  
+			minLength: 2,
+		});
+	});
+	
 $(function () {
 		$("#id_personal_name").autocomplete({
 			source: "{% url 'name-autocomplete' %}",  
@@ -144,6 +152,7 @@ $(function () {
 			minLength: 2,
 		});
 	});
+
 </script>
 	
 </html>

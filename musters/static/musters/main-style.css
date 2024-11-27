@@ -14,11 +14,12 @@
   --header-scale: 1.25;
 
   /* Line height is set to the "Golden ratio" for optimal legibility */
-  --line-height: 1.618;
+  --line-height: 1.4;
 
   /* Default (light) theme */
   --bg: #fff;
   --accent-bg: #f5f7ff;
+  --accent-bg-header: #c0d6e4;
   --text: #212121;
   --text-light: #585858;
   --border: #d8dae1;
@@ -297,7 +298,7 @@ th {
 }
 
 th {
-  background: var(--accent-bg);
+  background: var(--accent-bg-header);
   font-weight: bold;
 }
 

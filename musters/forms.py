@@ -12,6 +12,8 @@ YEARS = list(range(1861, 1866))
 
 class SearchForm(forms.Form):
     PAGE_SIZE_CHOICES = ((str(i), str(i)) for i in [25, 50, 100, 200])
+    all_fields = forms.CharField(label='All Fields', max_length=30,
+                                    required=False)
     personal_name = forms.CharField(label='Personal Name', max_length=30,
                                     required=False)
     vessel = forms.CharField(label='Vessel', max_length=40,

@@ -9,6 +9,8 @@ from django.template import loader
 from django.contrib.postgres.search import SearchVector
 from django.http import JsonResponse
 from django.db.models import Count
+from django.db.models import Q
+import csv
 
 from .forms import SearchForm, DEFAULT_START_DATE, DEFAULT_END_DATE, PAGE_SIZES
 
@@ -39,6 +41,137 @@ def index(request):
             print(f'GET: {k}: {v}')
     # create a form instance and populate it with data from the request:
     form = SearchForm(request.GET)
+    # do nothing if the form is completely empty (usually the first time)
+    search_arguments = {}
+    
+    all_fields = request.GET.get('all_fields')
+    
+    personal_name = request.GET.get('personal_name')
+    if personal_name:
+        search_arguments['name__value__icontains'] = personal_name
+    vessel = request.GET.get('vessel')
+    if vessel:
+        search_arguments['sheet__muster__vessel__name__icontains'] = vessel
+    where_born = request.GET.get('where_born')
+    if where_born:
+        search_arguments['where_born__value__icontains'] = where_born
+    rating = request.GET.get('rating')
+    if rating:
+        search_arguments['rating__value__icontains'] = rating
+    where_enlisted = request.GET.get('where_enlisted')
+    if where_enlisted:
+        search_arguments['where_enlisted__value__icontains'] = where_enlisted
+    occupation = request.GET.get('occupation')
+    if occupation:
+        search_arguments['occupation__value__icontains'] = occupation
+    eyes_hair_complexion = request.GET.get('eyes_hair_complexion')
+    if eyes_hair_complexion:
+        search_arguments['eyes_hair_complexion__value__icontains'] = eyes_hair_complexion
+
+    # GET: start_date_month: 3
+    # GET: start_date_day: 5
+    # GET: start_date_year: 1862
+    # GET: end_date_month:
+    # GET: end_date_day:
+    # GET: end_date_year:
+    if request.GET.get('start_date_year'):
+        month = request.GET.get('start_date_month') or 1
+        day = request.GET.get('start_date_day') or 1
+        start_date = datetime.date(year=int(request.GET.get('start_date_year')),
+                                   month=int(month), day=int(day))
+        search_arguments['sheet__muster__date__lte'] = start_date
+    if request.GET.get('end_date_year'):
+        month = request.GET.get('end_date_month') or 1
+        day = request.GET.get('end_date_day') or 1
+        end_date = datetime.date(year=int(request.GET.get('end_date_year')),
+                                 month=int(month), day=int(day))
+        search_arguments['sheet__muster__date__gte'] = end_date
+    start_date = request.GET.get('start_date') or DEFAULT_START_DATE
+    end_date = request.GET.get('end_date') or DEFAULT_END_DATE
+    
+    if any([all_fields, personal_name, vessel, where_born, rating, where_enlisted, eyes_hair_complexion, occupation]):
+        
+        print(f'Arguments: {search_arguments}')
+        
+        if all_fields:
+            query = Q(name__value__icontains=all_fields)
+            query.add(Q(sheet__muster__vessel__name__icontains=all_fields), Q.OR)
+            query.add(Q(where_born__value__icontains=all_fields), Q.OR)
+            query.add(Q(rating__value__icontains=all_fields), Q.OR)
+            query.add(Q(where_enlisted__value__icontains=all_fields), Q.OR)
+            query.add(Q(occupation__value__icontains=all_fields), Q.OR)
+            query.add(Q(eyes_hair_complexion__value__icontains=all_fields), Q.OR)
+            results = MusterLine.objects.filter(query).order_by("name")
+    
+        elif any([personal_name, vessel, where_born, rating, where_enlisted, eyes_hair_complexion, occupation]):
+        # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
+            # ordering required for pagination
+            results = MusterLine.objects.filter(**search_arguments).order_by("name")
+    
+        nbr_results = len(results)
+        print(f'Number of results: {nbr_results}')
+        searching = True
+        page_size = get_page_size(request)
+        # https://docs.djangoproject.com/en/5.1/topics/pagination/
+        page_nbr = request.GET.get("page")
+        paginator = Paginator(results, page_size)
+        page_number = request.GET.get("page")
+        page_obj = paginator.get_page(page_number)
+        print(f'Page size {page_size}, number {page_nbr}')
+        nbr_pages = paginator.num_pages
+        
+        for result in results:
+            result.name.confidence_img = makeConfImage(result.name.confidence, 'name')
+            result.rating.confidence_img = makeConfImage(result.rating.confidence, 'rating')
+            result.where_born.confidence_img = makeConfImage(result.where_born.confidence, 'where_born')
+            result.where_enlisted.confidence_img = makeConfImage(result.where_enlisted.confidence, 'where_enlisted')
+            result.date_of_enlistment.confidence_img = makeConfImage(result.date_of_enlistment.confidence, 'date_of_enlistment')
+            result.term_of_enlistment.confidence_img = makeConfImage(result.term_of_enlistment.confidence, 'term_of_enlistment')
+            result.occupation.confidence_img = makeConfImage(result.occupation.confidence, 'where_born')
+            result.age.confidence_img = makeConfImage(result.age.confidence, 'age')
+            result.eyes_hair_complexion.confidence_img = makeConfImage(result.eyes_hair_complexion.confidence, 'eyes_hair_complexion')
+            result.height.confidence_img = makeConfImage(result.height.confidence, 'height')
+            result.ship_no.confidence_img = makeConfImage(result.ship_no.confidence, 'ship_no')       
+        
+    else:
+        nbr_results = 0
+        page_obj = None
+        searching = False
+        nbr_pages = 0
+        
+    show_conf = True if request.GET.get('show_confidence') == 'on' else False
+    
+    get_string = ''
+    all_gets = dict(request.GET)
+    
+    print(all_gets)
+    for key in all_gets:
+        get_string = get_string+"&"+key+"="+all_gets[key][0]
+        
+
+    return render(request, template_name="musters/index.html",
+                  context={"form": form,
+                           "searching": searching,
+                           "nbr_pages": nbr_pages,
+                           "nbr_results": nbr_results,
+                           "page_obj": page_obj,
+                           "get_string": get_string,
+                           "show_conf": show_conf})
+
+
+def detail(request):
+    # TODO obtain the result ID
+    # page for one result
+    template = loader.get_template("musters/detail.html")
+    context = {}
+    return HttpResponse(template.render(context, request))
+    
+def stats(request):
+    # TODO obtain the result ID
+    # page for one result
+    for k, v in request.GET.items():
+        if not k.endswith('token'):
+            print(f'GET: {k}: {v}')
     # do nothing if the form is completely empty (usually the first time)
     search_arguments = {}
     personal_name = request.GET.get('personal_name')
@@ -83,60 +216,78 @@ def index(request):
         search_arguments['sheet__muster__date__gte'] = end_date
     start_date = request.GET.get('start_date') or DEFAULT_START_DATE
     end_date = request.GET.get('end_date') or DEFAULT_END_DATE
-
-    if any([personal_name, vessel, where_born, rating, where_enlisted, eyes_hair_complexion, occupation]):
-        # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
-        print(f'Arguments: {search_arguments}')
-        # ordering required for pagination
-        results = MusterLine.objects.filter(**search_arguments).order_by("name")
-        nbr_results = len(results)
-        print(f'Number of results: {nbr_results}')
-        searching = True
-        page_size = get_page_size(request)
-        # https://docs.djangoproject.com/en/5.1/topics/pagination/
-        page_nbr = request.GET.get("page")
-        paginator = Paginator(results, page_size)
-        page_number = request.GET.get("page")
-        page_obj = paginator.get_page(page_number)
-        print(f'Page size {page_size}, number {page_nbr}')
-        nbr_pages = paginator.num_pages
-        
-        for result in results:
-            result.name.confidence_img = makeConfImage(result.name.confidence, 'name')
-            result.rating.confidence_img = makeConfImage(result.rating.confidence, 'rating')
-            result.where_born.confidence_img = makeConfImage(result.where_born.confidence, 'where_born')
-            result.where_enlisted.confidence_img = makeConfImage(result.where_enlisted.confidence, 'where_enlisted')
-            result.date_of_enlistment.confidence_img = makeConfImage(result.date_of_enlistment.confidence, 'date_of_enlistment')
-            result.term_of_enlistment.confidence_img = makeConfImage(result.term_of_enlistment.confidence, 'term_of_enlistment')
-            result.occupation.confidence_img = makeConfImage(result.occupation.confidence, 'where_born')
-            result.age.confidence_img = makeConfImage(result.age.confidence, 'age')
-            result.eyes_hair_complexion.confidence_img = makeConfImage(result.eyes_hair_complexion.confidence, 'eyes_hair_complexion')
-            result.height.confidence_img = makeConfImage(result.height.confidence, 'height')
-            result.ship_no.confidence_img = makeConfImage(result.ship_no.confidence, 'ship_no')
-        
-    else:
-        nbr_results = 0
-        page_obj = None
-        searching = False
-        nbr_pages = 0
-        
-    show_conf = True if request.GET.get('show_confidence') == 'on' else False
-
-    return render(request, template_name="musters/index.html",
-                  context={"form": form,
-                           "searching": searching,
-                           "nbr_pages": nbr_pages,
-                           "nbr_results": nbr_results,
-                           "page_obj": page_obj,
-                           "show_conf": show_conf})
-
-
-def detail(request):
-    # TODO obtain the result ID
-    # page for one result
-    template = loader.get_template("musters/detail.html")
-    context = {}
+    
+    field = request.GET.get('column')
+    
+    results = MusterLine.objects.filter(**search_arguments).values(field).annotate(total=Count(field)).order_by('-total')[:20]
+    
+    template = loader.get_template("musters/stats.html")
+    context = {"results":results}
     return HttpResponse(template.render(context, request))
+    
+def download_csv(request):
+    for k, v in request.GET.items():
+        if not k.endswith('token'):
+            print(f'GET: {k}: {v}')
+    # do nothing if the form is completely empty (usually the first time)
+    search_arguments = {}
+    personal_name = request.GET.get('personal_name')
+    if personal_name:
+        search_arguments['name__value__icontains'] = personal_name
+    vessel = request.GET.get('vessel')
+    if vessel:
+        search_arguments['sheet__muster__vessel__name__icontains'] = vessel
+    where_born = request.GET.get('where_born')
+    if where_born:
+        search_arguments['where_born__value__icontains'] = where_born
+    rating = request.GET.get('rating')
+    if rating:
+        search_arguments['rating__value__icontains'] = rating
+    where_enlisted = request.GET.get('where_enlisted')
+    if where_enlisted:
+        search_arguments['where_enlisted__value__icontains'] = where_enlisted
+    occupation = request.GET.get('occupation')
+    if occupation:
+        search_arguments['occupation__value__icontains'] = occupation
+    eyes_hair_complexion = request.GET.get('eyes_hair_complexion')
+    if eyes_hair_complexion:
+        search_arguments['eyes_hair_complexion__value__icontains'] = eyes_hair_complexion
+
+    # GET: start_date_month: 3
+    # GET: start_date_day: 5
+    # GET: start_date_year: 1862
+    # GET: end_date_month:
+    # GET: end_date_day:
+    # GET: end_date_year:
+    if request.GET.get('start_date_year'):
+        month = request.GET.get('start_date_month') or 1
+        day = request.GET.get('start_date_day') or 1
+        start_date = datetime.date(year=int(request.GET.get('start_date_year')),
+                                   month=int(month), day=int(day))
+        search_arguments['sheet__muster__date__lte'] = start_date
+    if request.GET.get('end_date_year'):
+        month = request.GET.get('end_date_month') or 1
+        day = request.GET.get('end_date_day') or 1
+        end_date = datetime.date(year=int(request.GET.get('end_date_year')),
+                                 month=int(month), day=int(day))
+        search_arguments['sheet__muster__date__gte'] = end_date
+    start_date = request.GET.get('start_date') or DEFAULT_START_DATE
+    end_date = request.GET.get('end_date') or DEFAULT_END_DATE
+    
+    results = MusterLine.objects.filter(**search_arguments).order_by("name")
+    
+    response = HttpResponse(
+        content_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="cwb_download.csv"'},
+    )
+    
+    writer = csv.writer(response)
+    writer.writerow(["Vessel", "Date", "Name", "Rating", "Where_born","Where_enlisted","Date_of_enlistment","Term_of_enlistment","Occupation","Age","Eyes_hair_complexion","Height","Ships_no"])
+    for result in results:
+        writer.writerow([result.sheet.muster.vessel.name, result.sheet.muster.date, result.name.value,result.rating.value,result.where_born.value, result.where_enlisted.value, result.date_of_enlistment.value, result.term_of_enlistment.value, result.occupation.value, result.age.value, result.eyes_hair_complexion.value, result.height.value, result.ship_no.value])
+    
+    
+    return response
 
 
 def get_page_size(request):
@@ -161,6 +312,9 @@ def autocomplete_query(field, term):
         filtered_suggestions = []
         
     return filtered_suggestions
+    
+def vessel_autocomplete(request):
+    return JsonResponse(autocomplete_query("sheet__muster__vessel__name", request.GET.get('term','')), safe=False)
     
 def name_autocomplete(request):
     return JsonResponse(autocomplete_query("name__value", request.GET.get('term','')), safe=False)

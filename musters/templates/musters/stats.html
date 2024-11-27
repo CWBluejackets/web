@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <!-- https://docs.djangoproject.com/en/dev/howto/static-files/ -->
+    <!-- Template for faceted search page -->
+    {% load static %}
+    <meta charset="utf-8"/>
+    <title>Stats</title>
+</head>
+<body>
+<img src="{% static 'musters/cwb-hat.jpg' %}" alt="Hat" align="right">
+<h1>Civil War Bluejackets</h1>
+<h2>Insert link back to main page</h2>
+<hr/>
+
+{% for result in results %}
+	{{ result.sheet__muster__vessel__name }} ({{ result.total }})<br />
+{% endfor %}
+
+<hr/>
+</body>
+</html>
