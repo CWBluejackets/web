@@ -16,7 +16,7 @@
 </head>
 <body>
 <header>
-<img src="{% static 'musters/cwb-hat.png' %}" width="140px" alt="CWB Hat" align="left">
+<img src="{% static 'musters/cwb-hat.png' %}" width="100px" alt="CWB Hat" align="left">
 	<h1>Civil War Bluejackets</h1>
 </header>
 
@@ -54,23 +54,30 @@
 				{% endif %}
 			</span>
 		</div>
+		
 
+		<div class="messagepop pop"><a class="close" href="/">Close</a></div>
+		 
+		<div id="stats-modal"></div>
+	
+		
 		<table>
 			<tr>
-				<th>Vessel <a href="/stats/?column=sheet__muster__vessel__name{{get_string}}" target="_blank"><img src="{% static 'musters/' %}stats.png"/></a></th>
+				<th>Vessel <img src="{% static 'musters/' %}stats.png"/ onclick="loadDynamicContentModal('vessel','{{get_string}}')"></th>
 				<th>Date</th>
-				<th>Name</th>
-				<th>Rating</th>
-				<th>Where born</th>
-				<th>Where enlisted</th>
+				<th>Name <img src="{% static 'musters/' %}stats.png" onclick="loadDynamicContentModal('name','{{get_string}}')" /></th>
+				<th>Rating <img src="{% static 'musters/' %}stats.png" onclick="loadDynamicContentModal('rating','{{get_string}}')" /></th>
+				<th>Where born <img src="{% static 'musters/' %}stats.png" onclick="loadDynamicContentModal('where_born','{{get_string}}')"/></th>
+				<th>Where enlisted <img src="{% static 'musters/' %}stats.png" onclick="loadDynamicContentModal('where_enlisted','{{get_string}}')" /></th>
 				<th>Date of enlistment</th>
-				<th>Term</th>
-				<th>Occupation</th>
-				<th>Age</th>
+				<th>Term <img src="{% static 'musters/' %}stats.png" onclick="loadDynamicContentModal('term','{{get_string}}')" /></th>
+				<th>Occupation <img src="{% static 'musters/' %}stats.png" onclick="loadDynamicContentModal('occupation','{{get_string}}')" /></th>
+				<th>Age <img src="{% static 'musters/' %}stats.png" onclick="loadDynamicContentModal('age','{{get_string}}')" /></th>
 				<th>Description</th>
-				<th>Height</th>
+				<th>Height <img src="{% static 'musters/' %}stats.png" onclick="loadDynamicContentModal('height','{{get_string}}')" /></th>
 				<th>Ship's #</th>
 			</tr>
+			
 			{% for result in page_obj %}
 			<tr>
 				<td>{{ result.sheet.muster.vessel.name }}</td>
@@ -114,6 +121,17 @@
 </body>
 
 <script>
+
+	function loadDynamicContentModal(column, get_string){
+	var options = {
+			modal: true,
+			height:700,
+			width:500
+		};
+
+	$('#stats-modal').html("Loading...");
+	$('#stats-modal').load('stats/?column='+column+get_string).dialog(options).dialog('open');
+}
 
 $(function () {
 		$("#id_vessel").autocomplete({

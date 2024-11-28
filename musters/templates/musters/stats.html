@@ -6,17 +6,52 @@
     {% load static %}
     <meta charset="utf-8"/>
     <title>Stats</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="{% static 'musters/main-style.css' %}">
 </head>
 <body>
-<img src="{% static 'musters/cwb-hat.jpg' %}" alt="Hat" align="right">
-<h1>Civil War Bluejackets</h1>
-<h2>Insert link back to main page</h2>
-<hr/>
 
+<div style="width: 100%">
+<table>
+	<tr><th width="80%">{{ column }}</th><th width="20%">count</th></tr>
 {% for result in results %}
-	{{ result.sheet__muster__vessel__name }} ({{ result.total }})<br />
+	{% if column == "vessel" %} 
+		<tr><td>{{ result.sheet__muster__vessel__name }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
+	
+	{% if column == "name" %} 
+		<tr><td>{{ result.name__value }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
+	
+	{% if column == "rating" %} 
+		<tr><td>{{ result.rating__value }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
+	
+	{% if column == "where_born" %} 
+		<tr><td>{{ result.where_born__value }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
+	
+	{% if column == "where_enlisted" %} 
+		<tr><td>{{ result.where_enlisted__value }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
+	
+	{% if column == "term" %} 
+		<tr><td>{{ result.term_of_enlistment__value }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
+	
+	{% if column == "occupation" %} 
+		<tr><td>{{ result.occupation__value }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
+	
+	{% if column == "age" %} 
+		<tr><td>{{ result.age__value }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
+	
+	{% if column == "height" %} 
+		<tr><td>{{ result.height__value }}</td><td>{{ result.total }}</td></tr>
+	{% endif %}
 {% endfor %}
-
-<hr/>
+</table>
+</div>
 </body>
 </html>

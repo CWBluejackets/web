@@ -217,12 +217,14 @@ def stats(request):
     start_date = request.GET.get('start_date') or DEFAULT_START_DATE
     end_date = request.GET.get('end_date') or DEFAULT_END_DATE
     
+    cols_to_fields = {"vessel":"sheet__muster__vessel__name", "name":"name__value", "rating":"rating__value", "where_born":"where_born__value", "where_enlisted":"where_enlisted__value", "term":"term_of_enlistment__value", "occupation":"occupation__value", "age":"age__value", "height":"height__value"}
+    
     field = request.GET.get('column')
     
-    results = MusterLine.objects.filter(**search_arguments).values(field).annotate(total=Count(field)).order_by('-total')[:20]
+    results = MusterLine.objects.filter(**search_arguments).values(cols_to_fields[field]).annotate(total=Count(cols_to_fields[field])).order_by('-total')[:20]
     
     template = loader.get_template("musters/stats.html")
-    context = {"results":results}
+    context = {"column":field,"results":results,"field":cols_to_fields[field]}
     return HttpResponse(template.render(context, request))
     
 def download_csv(request):
