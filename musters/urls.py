@@ -1,6 +1,7 @@
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
+from debug_toolbar.toolbar import debug_toolbar_urls
 
 from . import views
 
@@ -15,4 +16,4 @@ urlpatterns = [
                   path('occupation-autocomplete', views.occupation_autocomplete, name='occupation-autocomplete'),
                   path('download-csv/', views.download_csv, name='download-csv'),
                   path('stats/', views.stats, name='stats'),
-              ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+              ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT) + debug_toolbar_urls()

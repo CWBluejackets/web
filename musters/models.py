@@ -44,6 +44,13 @@ class MusterCell(models.Model):
     corrected_string = models.CharField(max_length=STRING_LENGTH, blank=True, null=True)
     value = models.CharField(max_length=STRING_LENGTH)
     contains_ditto = models.BooleanField(default=False)
+    
+    class Meta:
+        indexes = [
+            models.Index(fields=['value'], name='value_idx'),
+            models.Index(fields=['machine_string'], name='machine_string_idx'),
+            models.Index(fields=['corrected_string'], name='corrected_string_idx'),
+        ]
 
 
 class DerivedCell(models.Model):

@@ -101,12 +101,13 @@ def index(request):
             query.add(Q(where_enlisted__value__icontains=all_fields), Q.OR)
             query.add(Q(occupation__value__icontains=all_fields), Q.OR)
             query.add(Q(eyes_hair_complexion__value__icontains=all_fields), Q.OR)
-            results = MusterLine.objects.filter(query).order_by("name")
+            results = MusterLine.objects.select_related("name","ship_no","rating","where_born","occupation","age","where_enlisted","date_of_enlistment","term_of_enlistment", "eyes_hair_complexion", "height","sheet","sheet__muster__vessel").filter(query).order_by("name")
     
         elif any([personal_name, vessel, where_born, rating, where_enlisted, eyes_hair_complexion, occupation]):
         # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
             # ordering required for pagination
-            results = MusterLine.objects.filter(**search_arguments).order_by("name")
+            results = MusterLine.objects.select_related("name","ship_no","rating","where_born","occupation","age","where_enlisted","date_of_enlistment","term_of_enlistment", "eyes_hair_complexion", "height","sheet","sheet__muster__vessel").filter(**search_arguments).order_by("name")
+            print(MusterLine.objects.select_related("name","ship_no","rating","where_born","occupation","age","where_enlisted","date_of_enlistment","term_of_enlistment", "eyes_hair_complexion", "height","sheet","sheet__muster__vessel").filter(**search_arguments).order_by("name").query)
     
         nbr_results = len(results)
         print(f'Number of results: {nbr_results}')
@@ -120,18 +121,21 @@ def index(request):
         print(f'Page size {page_size}, number {page_nbr}')
         nbr_pages = paginator.num_pages
         
-        for result in results:
-            result.name.confidence_img = makeConfImage(result.name.confidence, 'name')
-            result.rating.confidence_img = makeConfImage(result.rating.confidence, 'rating')
-            result.where_born.confidence_img = makeConfImage(result.where_born.confidence, 'where_born')
-            result.where_enlisted.confidence_img = makeConfImage(result.where_enlisted.confidence, 'where_enlisted')
-            result.date_of_enlistment.confidence_img = makeConfImage(result.date_of_enlistment.confidence, 'date_of_enlistment')
-            result.term_of_enlistment.confidence_img = makeConfImage(result.term_of_enlistment.confidence, 'term_of_enlistment')
-            result.occupation.confidence_img = makeConfImage(result.occupation.confidence, 'where_born')
-            result.age.confidence_img = makeConfImage(result.age.confidence, 'age')
-            result.eyes_hair_complexion.confidence_img = makeConfImage(result.eyes_hair_complexion.confidence, 'eyes_hair_complexion')
-            result.height.confidence_img = makeConfImage(result.height.confidence, 'height')
-            result.ship_no.confidence_img = makeConfImage(result.ship_no.confidence, 'ship_no')       
+        if request.GET.get('show_confidence'):
+            for result in results:
+                result.name.confidence_img = makeConfImage(result.name.confidence, 'name')
+                result.rating.confidence_img = makeConfImage(result.rating.confidence, 'rating')
+                result.where_born.confidence_img = makeConfImage(result.where_born.confidence, 'where_born')
+                result.where_enlisted.confidence_img = makeConfImage(result.where_enlisted.confidence, 'where_enlisted')
+                result.date_of_enlistment.confidence_img = makeConfImage(result.date_of_enlistment.confidence, 'date_of_enlistment')
+                result.term_of_enlistment.confidence_img = makeConfImage(result.term_of_enlistment.confidence, 'term_of_enlistment')
+                result.occupation.confidence_img = makeConfImage(result.occupation.confidence, 'where_born')
+                result.age.confidence_img = makeConfImage(result.age.confidence, 'age')
+                result.eyes_hair_complexion.confidence_img = makeConfImage(result.eyes_hair_complexion.confidence, 'eyes_hair_complexion')
+                result.height.confidence_img = makeConfImage(result.height.confidence, 'height')
+                result.ship_no.confidence_img = makeConfImage(result.ship_no.confidence, 'ship_no')   
+               
+
         
     else:
         nbr_results = 0
@@ -148,15 +152,16 @@ def index(request):
     for key in all_gets:
         get_string = get_string+"&"+key+"="+all_gets[key][0]
         
+    context_dict={"form": form,
+                       "searching": searching,
+                       "nbr_pages": nbr_pages,
+                       "nbr_results": nbr_results,
+                       "page_obj": page_obj,
+                       "get_string": get_string,
+                       "show_conf": show_conf}
+        
 
-    return render(request, template_name="musters/index.html",
-                  context={"form": form,
-                           "searching": searching,
-                           "nbr_pages": nbr_pages,
-                           "nbr_results": nbr_results,
-                           "page_obj": page_obj,
-                           "get_string": get_string,
-                           "show_conf": show_conf})
+    return render(request, template_name="musters/index.html",context=context_dict)
 
 
 def detail(request):
@@ -276,7 +281,7 @@ def download_csv(request):
     start_date = request.GET.get('start_date') or DEFAULT_START_DATE
     end_date = request.GET.get('end_date') or DEFAULT_END_DATE
     
-    results = MusterLine.objects.filter(**search_arguments).order_by("name")
+    results = MusterLine.objects.select_related("name","ship_no","rating","where_born","occupation","age","where_enlisted","date_of_enlistment","term_of_enlistment", "eyes_hair_complexion", "height","sheet","sheet__muster__vessel").filter(**search_arguments).order_by("name")
     
     response = HttpResponse(
         content_type="text/csv",

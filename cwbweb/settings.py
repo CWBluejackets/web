@@ -31,6 +31,10 @@ DEBUG = True
 ALLOWED_HOSTS = ['cwb.sheffield.ac.uk', 'localhost', '127.0.0.1']
 
 
+INTERNAL_IPS = [
+    "127.0.0.1",
+]
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -42,9 +46,11 @@ INSTALLED_APPS = [
     'django.contrib.postgres',
     'django.contrib.staticfiles',
     'musters.apps.MustersConfig',
+    'debug_toolbar',
 ]
 
 MIDDLEWARE = [
+    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -92,6 +98,7 @@ DATABASES = {
         'PASSWORD': credentials['postgresql']['PASSWORD'],
         'HOST': 'localhost',
         'PORT': '',
+        'CONN_MAX_AGE': 3600,
     }
 }
 
