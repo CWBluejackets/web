@@ -6,6 +6,11 @@ from musters.management.commands._csv_tool import convert_date
 from musters.management.commands._ditto import resolve_cell
 from musters.models import Sheet, Vessel, Muster, MusterLine, MusterCell
 
+from panoptes_client import Panoptes, Project, SubjectSet, Subject
+from panoptes_client.panoptes import PanoptesAPIException
+
+# s = Subject.find(subject_id)
+# metadata = s.metadata
 
 def assemble_subjects(batch_files) -> dict:
     results = {}
