@@ -28,10 +28,6 @@ class Command(BaseCommand):
                             metavar='classifications.json',
                             help='JSON file produced by phase2-process-classifications.py')
 
-        parser.add_argument('batch_files', metavar='BATCH_01234_updated.json',
-                            nargs='+',
-                            help='batch files updated with subject IDs')
-
         parser.add_argument('-u', dest='user_id',
                              type=str,
                              metavar='USERID',
@@ -57,6 +53,9 @@ class Command(BaseCommand):
         zoo_password = options['password'] or auth['password']
         zooniverse = Panoptes.connect(username=zoo_user_id, password=zoo_password)
 
+        print(f'Loading {options["updates"]}')
+        with open(options["updates"]) as f:
+            corrections = json.load(f)
+
         # postgres credentials are loaded in settings.py
-        subject_data = assemble_subjects(options['batch_files'])
-        make_corrections(subject_data, options['updates'])
+        make_corrections(corrections, zooniverse)
