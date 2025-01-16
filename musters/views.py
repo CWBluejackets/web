@@ -101,12 +101,12 @@ def index(request):
             query.add(Q(where_enlisted__value__icontains=all_fields), Q.OR)
             query.add(Q(occupation__value__icontains=all_fields), Q.OR)
             query.add(Q(eyes_hair_complexion__value__icontains=all_fields), Q.OR)
-            results = MusterLine.objects.filter(query).order_by("name")
+            results = MusterLine.objects.select_related("name","ship_no","rating","where_born","occupation","age","where_enlisted","date_of_enlistment","term_of_enlistment", "eyes_hair_complexion", "height","sheet","sheet__muster__vessel").filter(query).order_by("name")
     
         elif any([personal_name, vessel, where_born, rating, where_enlisted, eyes_hair_complexion, occupation]):
         # https://github.com/simonw/simonwillisonblog/blob/3f5ca05248e409a946b53593f7d11b6f9551044f/blog/views.py#L388-L552
             # ordering required for pagination
-            results = MusterLine.objects.filter(**search_arguments).order_by("name")
+            results = MusterLine.objects.select_related("name","ship_no","rating","where_born","occupation","age","where_enlisted","date_of_enlistment","term_of_enlistment", "eyes_hair_complexion", "height","sheet","sheet__muster__vessel").filter(**search_arguments).order_by("name")
     
         nbr_results = len(results)
         print(f'Number of results: {nbr_results}')
@@ -276,7 +276,7 @@ def download_csv(request):
     start_date = request.GET.get('start_date') or DEFAULT_START_DATE
     end_date = request.GET.get('end_date') or DEFAULT_END_DATE
     
-    results = MusterLine.objects.filter(**search_arguments).order_by("name")
+    results = MusterLine.objects.select_related("name","ship_no","rating","where_born","occupation","age","where_enlisted","date_of_enlistment","term_of_enlistment", "eyes_hair_complexion", "height","sheet","sheet__muster__vessel").filter(**search_arguments).order_by("name")
     
     response = HttpResponse(
         content_type="text/csv",
