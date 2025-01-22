@@ -4,7 +4,7 @@ import re
 
 from django.core.management.base import BaseCommand
 
-from musters.management.commands._corrections import assemble_subjects, make_corrections
+from musters.management.commands._corrections import make_corrections
 from panoptes_client import Panoptes
 
 
