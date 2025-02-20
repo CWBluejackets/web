@@ -16,7 +16,7 @@ class SearchForm(forms.Form):
                                     required=False)
     personal_name = forms.CharField(label='Personal Name', max_length=30,
                                     required=False)
-    vessel = forms.CharField(label='Vessel', max_length=40,
+    vessel = forms.CharField(label='Vessel', max_length=1000,
                              required=False)
     where_born = forms.CharField(label='Place Of Birth', max_length=30,
                                  required=False)
